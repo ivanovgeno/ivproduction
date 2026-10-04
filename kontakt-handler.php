@@ -1,9 +1,11 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__ . '/inc/contact-delivery.php';
 
 function redirect_to_form(string $status, string $returnTo = '/kontakt/'): void
 {
     $allowedPages = [
+        '/',
         '/kontakt/',
         '/svatby/',
         '/plesy/',
@@ -30,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['health'] ?? '') === '1') {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
-    echo '{"ok":true,"service":"ivp-contact"}';
+    echo '{"ok":true,"service":"ivp-contact","revision":"20261005"}';
     exit;
 }
 
@@ -63,7 +65,7 @@ function clean_field(string $key, int $limit = 2000): string
     }
     $value = implode(', ', $cleanValues);
     $value = preg_replace('/[\r\n]+/', "\n", $value) ?? '';
-    return substr($value, 0, $limit);
+    return mb_substr(mb_scrub($value, 'UTF-8'), 0, $limit, 'UTF-8');
 }
 
 $name = clean_field('name', 120);
@@ -82,8 +84,8 @@ if (preg_match('/[\r\n]/', $email)) {
     redirect_to_form('error', $returnTo);
 }
 
-$recipient = 'video@ivproduction.cz';
 $sourceLabels = [
+    '/' => 'Homepage',
     '/kontakt/' => 'Kontakt',
     '/svatby/' => 'Svatby',
     '/plesy/' => 'Plesy',
@@ -166,17 +168,32 @@ foreach ($fieldLabels as $key => $label) {
 }
 $body = implode("\n", $bodyLines);
 
-$headers = [
-    'From: Iv Production web <noreply@ivproduction.cz>',
-    'Reply-To: ' . $email,
-    'Content-Type: text/plain; charset=UTF-8',
+$id = gmdate('Ymd\THis\Z') . '-' . bin2hex(random_bytes(12));
+$inquiry = [
+    'id' => $id,
+    'createdAt' => gmdate('c'),
+    'name' => $name,
+    'email' => $email,
+    'source' => $formSource,
+    'subject' => $subject,
+    'body' => $body,
+    'mailStatus' => 'pending',
 ];
+$stored = ivp_contact_store($inquiry);
+if (!$stored) error_log('Iv Production: inquiry archive write failed, ID ' . $id);
 
-$sent = mail(
-    $recipient,
-    '=?UTF-8?B?' . base64_encode($subject) . '?=',
-    $body,
-    implode("\r\n", $headers),
-    '-f noreply@ivproduction.cz'
-);
-redirect_to_form($sent ? 'sent' : 'error', $returnTo);
+$delivery = ivp_contact_message($id, $subject, $body, $email);
+try {
+    $sent = mail($delivery['recipient'], $delivery['subject'], $delivery['body'], $delivery['headers'], $delivery['parameters']);
+} catch (Throwable $error) {
+    $sent = false;
+    error_log('Iv Production: contact email could not be submitted, ID ' . $id);
+}
+if (!$sent) error_log('Iv Production: contact email was not accepted by mail server, ID ' . $id);
+if ($stored && !ivp_contact_mail_status($id, $sent)) {
+    error_log('Iv Production: inquiry mail status update failed, ID ' . $id);
+}
+
+// A stored inquiry is received even if the notification email fails.
+if ($stored) header('X-IVP-Inquiry-Receipt: ' . $id);
+redirect_to_form(($sent || $stored) ? 'sent' : 'error', $returnTo);

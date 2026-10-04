@@ -6,6 +6,8 @@
 /admin/data/login-rate.json
 /admin/data/history/*.json
 /admin/data/integrations.json
+/admin/data/inquiries/*.json
+/admin/data/inquiries/*.tmp
 /content/site-content.json.tmp
 /assets/uploads/*
 !/assets/uploads/.gitkeep

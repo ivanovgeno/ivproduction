@@ -41,6 +41,7 @@
         booth: ['Fotobudka galerie', 'Fotografie z akcí a nabídka pozadí.'],
         blog: ['Blog', 'Přidávání, úpravy a publikování článků.'],
         social: ['Sdílení na sítích', 'Obrázek a text odkazu pro každou stránku.'],
+        inquiries: ['Poptávky', 'Uložené formuláře a stav předání e-mailu.'],
         history: ['Historie', 'Bezpečné zálohy provedených změn.'],
         security: ['Přístup', 'Změna přístupových údajů.']
     };

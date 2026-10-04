@@ -16,6 +16,7 @@ $config = ivp_config();
     <link rel="stylesheet" href="assets/admin-wedding-galleries-20260907.css?v=1">
     <link rel="stylesheet" href="assets/admin-reality-showcase-20260914.css?v=1">
     <link rel="stylesheet" href="assets/admin-integrations-20260912.css?v=1">
+    <link rel="stylesheet" href="assets/admin-inquiries-20261005.css">
 </head>
 <body class="admin-app" data-csrf="<?= htmlspecialchars(ivp_csrf(), ENT_QUOTES) ?>">
 <div class="admin-shell">
@@ -34,6 +35,7 @@ $config = ivp_config();
             <button class="nav-item" data-view="blog"><span aria-hidden="true">▤</span>Blog</button>
             <button class="nav-item" data-view="social"><span aria-hidden="true">↗</span>Sdílení na sítích</button>
             <button class="nav-item" data-view="integrations"><span aria-hidden="true">⌁</span>Integrace a měření</button>
+            <button class="nav-item" data-view="inquiries"><span aria-hidden="true">✉</span>Poptávky</button>
             <button class="nav-item" data-view="history"><span aria-hidden="true">↶</span>Historie</button>
             <button class="nav-item" data-view="security"><span aria-hidden="true">⚿</span>Přístup</button>
         </nav>
@@ -74,6 +76,7 @@ $config = ivp_config();
                 <button data-go="blog"><span class="task-icon">▤</span><strong>Napsat článek</strong><small>Vytvoření, úpravy a publikování blogu.</small></button>
                 <button data-go="social"><span class="task-icon">↗</span><strong>Náhledy pro sítě</strong><small>Obrázek a text při sdílení každé stránky.</small></button>
                 <button data-go="integrations"><span class="task-icon">⌁</span><strong>Integrace a měření</strong><small>Analytics, reklamní pixely, retargeting a konverze.</small></button>
+                <button data-go="inquiries"><span class="task-icon">✉</span><strong>Poptávky z webu</strong><small>Uložené formuláře a stav předání e-mailu.</small></button>
             </div>
             <div class="dashboard-status"><div><span>Spravované stránky</span><strong id="pageCount">—</strong></div><div><span>Poslední změna</span><strong id="lastUpdate">—</strong></div><div><span>Automatické zálohy</span><strong>Zapnuté</strong></div></div>
         </section>
@@ -178,6 +181,13 @@ $config = ivp_config();
             <div class="integrations-savebar"><span id="integrationsSaveState">Vše uloženo</span><button class="button primary" id="saveIntegrations" disabled>Uložit a publikovat</button></div>
         </section>
 
+        <section class="view" data-panel="inquiries">
+            <div class="view-heading"><div><h2>Poptávky z webu</h2><p>Nové poptávky se ukládají také sem, nezávisle na doručení e-mailu. Přehled je dostupný pouze po přihlášení.</p></div><button class="button ghost" id="refreshInquiries">Obnovit</button></div>
+            <form class="inquiry-search" id="inquirySearchForm"><label for="inquirySearch">Hledat jméno, e-mail nebo obsah</label><div><input type="search" id="inquirySearch" maxlength="200"><button class="button" type="submit">Hledat</button></div></form>
+            <p id="inquiryState" role="status" aria-live="polite"></p>
+            <div class="inquiry-layout"><div><div id="inquiryList" class="inquiry-list"></div><div class="inquiry-pagination"><button class="button ghost" id="inquiryPrevious" disabled>Předchozí</button><span id="inquiryPage"></span><button class="button ghost" id="inquiryNext" disabled>Další</button></div></div><article id="inquiryDetail" class="inquiry-detail" tabindex="-1"><p>Vyberte poptávku ze seznamu.</p></article></div>
+        </section>
+
         <section class="view" data-panel="history"><div class="view-heading"><div><h2>Historie změn</h2><p>Před každým uložením automaticky vytváříme zálohu.</p></div><button class="button ghost" id="refreshHistory">Obnovit</button></div><div class="history-list" id="historyList"></div></section>
 
         <section class="view" data-panel="security"><div class="settings-card"><h2>Změna přístupových údajů</h2><form id="passwordForm" class="form-stack"><label>Současné heslo<input type="password" name="currentPassword" autocomplete="current-password" required></label><label>Nové heslo<input type="password" name="newPassword" autocomplete="new-password" minlength="12" required><small>Minimálně 12 znaků, velké i malé písmeno a číslo.</small></label><label>Nové heslo znovu<input type="password" name="confirmPassword" autocomplete="new-password" required></label><button class="button primary" type="submit">Změnit heslo</button></form></div></section>
@@ -195,11 +205,12 @@ $config = ivp_config();
 <div class="modal-backdrop" id="mediaPickerModal" hidden><div class="media-modal" role="dialog" aria-modal="true" aria-labelledby="mediaPickerTitle"><header><div><h2 id="mediaPickerTitle">Vybrat z médií</h2><p>Klikněte na obrázek, který chcete použít.</p></div><button class="icon-button" id="closeMediaPicker" aria-label="Zavřít">×</button></header><label class="search-control"><span>⌕</span><input id="mediaPickerSearch" type="search" placeholder="Hledat obrázek…"></label><div class="media-picker-grid" id="mediaPickerGrid"></div></div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/admin-social-sharing-20260903.js?v=all-prices-20260918"></script>
+<script src="assets/admin-social-sharing-20260903.js?v=inquiries-20261005"></script>
 <script src="assets/admin-equipment-20260903.js"></script>
 <script src="assets/admin-ribbons-20260903.js?v=multiline-1"></script>
 <script src="assets/admin-wedding-galleries-20260907.js?v=1"></script>
 <script src="assets/admin-reality-showcase-20260914.js?v=1"></script>
 <script src="assets/admin-integrations-20260912.js?v=1"></script>
+<script src="assets/admin-inquiries-20261005.js"></script>
 </body>
 </html>

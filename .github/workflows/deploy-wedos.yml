@@ -69,6 +69,9 @@ jobs:
       - name: Vygenerovat aktuální sitemapu
         run: node scripts/generate-sitemap.mjs
 
+      - name: Ověřit MIME zpráv a ukládání poptávek
+        run: php scripts/check-contact-delivery.php
+
       - name: Zkontrolovat SEO migraci
         run: node scripts/check-seo-migration.mjs
 
@@ -120,3 +123,4 @@ jobs:
           curl --fail --silent --show-error --max-time 30 https://www.ivproduction.cz/api/wedding-partner-galleries.php | grep -q '"ok":true'
           curl --fail --silent --show-error --max-time 30 https://www.ivproduction.cz/api/integrations.php | grep -q '"ok":true'
           curl --fail --silent --show-error --max-time 30 https://www.ivproduction.cz/api/reality-showcase.php | grep -q '"ok":true'
+          curl --fail --silent --show-error --max-time 30 'https://www.ivproduction.cz/kontakt-handler.php?health=1' | grep -q '"revision":"20261005"'

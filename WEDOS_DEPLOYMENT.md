@@ -23,7 +23,7 @@ Google recenze zůstávají v ručním režimu. Soubor `api/private/google-revie
 ## 3. Povinný test po nahrání
 
 1. Otevřete `/kontakt-handler.php?health=1`; očekávaná odpověď obsahuje `"ok":true`.
-2. Odešlete testovací poptávku a ověřte její přijetí na `video@ivproduction.cz` i složku Spam.
+2. Odešlete testovací poptávku a ověřte její přijetí na `video@ivproduction.cz` i složku Spam. V administraci v části Poptávky ověřte uložený obsah. Stav „Předáno k odeslání“ není potvrzením doručení do Inboxu. U přijatého e-mailu ověřte SPF, DKIM a DMARC v původních hlavičkách.
 3. Přihlaste se do `/admin/`, ihned změňte jednorázové heslo a nahrajte zkušební JPG. Výsledkem musí být WebP v `assets/uploads`.
 4. Uložte zkušební změnu textu a následně ji vraťte. Tím se ověří zápis do HTML, JSON a historie.
 5. Zkontrolujte, že HTTP a doména bez `www` přesměrují na `https://www.ivproduction.cz/` a neexistující URL zobrazí vlastní stránku 404.
