@@ -9,6 +9,23 @@
     const REFUSAL_DAYS = 180;
     const PURPOSES = ['external', 'analytics', 'marketing'];
     const NOTHING = { external: false, analytics: false, marketing: false };
+    // Verze textu souhlasu s reklamou. Od verze 2 text uvádí i cílení reklamy na návštěvníky webu.
+    const MARKETING_TERMS = 2;
+    const WITHDRAWAL_PATH = '/odstoupeni-od-smlouvy/';
+    // Návštěva této stránky může prozradit těhotenství, proto z ní reklamním službám nic neposíláme.
+    const NO_ADS_PATHS = ['/tehotenska-a-newborn-videa/'];
+    // Názvy, podle kterých se v Meta Ads tvoří publika zájemců o jednotlivé služby.
+    const SERVICES = {
+        '/svatby/': 'Svatby',
+        '/plesy/': 'Maturitní plesy',
+        '/reality/': 'Reality',
+        '/ivbudka/': 'Fotobudky',
+        '/ivbudka360/': 'Fotobudky',
+        '/aftermovie-promo-hudebniklipy/': 'Firemní a promo video',
+        '/reels/': 'Firemní a promo video',
+        '/konference/': 'Firemní a promo video',
+        '/podcast/': 'Firemní a promo video'
+    };
     let memoryChoice = null;
     let integrationSettings = null;
     const loadedIntegrations = new Set();
@@ -17,7 +34,10 @@
         if (!value || typeof value !== 'object' || !Number.isFinite(value.savedAt)) return null;
         const days = PURPOSES.some(purpose => value[purpose] === true) ? CONSENT_DAYS : REFUSAL_DAYS;
         const age = Date.now() - value.savedAt;
-        return age >= 0 && age < days * DAY ? value : null;
+        if (age < 0 || age >= days * DAY) return null;
+        // Dřívější souhlas s reklamou nezahrnoval cílení, proto se na něj zeptáme znovu.
+        if (value.marketing === true && value.marketingTerms !== MARKETING_TERMS) return { ...value, marketing: false, undecided: true };
+        return value;
     }
 
     function readChoice() {
@@ -31,6 +51,14 @@
 
     function hasConsent(purpose) {
         return readChoice()?.[purpose] === true;
+    }
+
+    function currentPath() {
+        return `${location.pathname.replace(/\/+$/, '')}/`;
+    }
+
+    function hasMarketingConsent() {
+        return hasConsent('marketing') && !NO_ADS_PATHS.includes(currentPath());
     }
 
     function hasExternalConsent() {
@@ -47,12 +75,14 @@
         });
     }
 
-    function applyChoice(choice) {
+    function applyChoice(choice, undecided = false) {
         const before = readChoice() || NOTHING;
         const next = { savedAt: Date.now() };
         PURPOSES.forEach((purpose) => { next[purpose] = choice[purpose] === true; });
+        if (next.marketing) next.marketingTerms = MARKETING_TERMS;
+        if (undecided) next.undecided = true;
         memoryChoice = next;
-        removeFirstVisitNotice();
+        if (!undecided) removeFirstVisitNotice();
         try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (_) { /* Storage can be unavailable. */ }
 
         if (next.external) activateEmbeds();
@@ -61,6 +91,12 @@
         if (withdrawn) deactivateIntegrations();
         else activateIntegrations();
         window.dispatchEvent(new CustomEvent('ivp:privacy-change', { detail: { external: next.external, analytics: next.analytics, marketing: next.marketing } }));
+    }
+
+    // Povolení videa nebo mapy není odpověď na otázku o měření, takže lišta zůstane nebo se ukáže příště.
+    function allowExternalOnly() {
+        const choice = readChoice();
+        applyChoice({ ...(choice || NOTHING), external: true }, !choice || choice.undecided === true);
     }
 
     function activateEmbeds() {
@@ -82,11 +118,16 @@
         document.head.append(script);
     }
 
+    function serviceDetails() {
+        const service = SERVICES[currentPath()];
+        return service ? { content_name: service, content_category: service } : {};
+    }
+
     // Kliknutí na telefon, e-mail a chat. Odesílá se jen službám, které návštěvník povolil.
     function trackContact(method) {
         const providers = integrationSettings?.providers || {};
         if (hasConsent('analytics') && providers.ga4?.enabled && typeof window.gtag === 'function') window.gtag('event', 'contact_click', { method });
-        if (hasConsent('marketing') && providers.metaPixel?.enabled && typeof window.fbq === 'function') window.fbq('track', 'Contact');
+        if (hasMarketingConsent() && providers.metaPixel?.enabled && typeof window.fbq === 'function') window.fbq('track', 'Contact', serviceDetails());
     }
 
     function bindContactTracking() {
@@ -101,6 +142,7 @@
 
     function fireLeadConversions() {
         if (!integrationSettings?.leadTracking || new URLSearchParams(location.search).get('status') !== 'sent') return;
+        if (currentPath() === WITHDRAWAL_PATH) return;
         const marker = `ivp_lead_${location.pathname}_${location.search}`;
         try { if (sessionStorage.getItem(marker)) return; sessionStorage.setItem(marker, '1'); } catch (_) {}
         const providers = integrationSettings.providers || {};
@@ -108,7 +150,7 @@
         if (providers.googleAds?.enabled && providers.googleAds.conversionLabel && typeof window.gtag === 'function') {
             window.gtag('event', 'conversion', { send_to: `${providers.googleAds.id}/${providers.googleAds.conversionLabel}` });
         }
-        if (providers.metaPixel?.enabled && typeof window.fbq === 'function') window.fbq('track', 'Lead');
+        if (providers.metaPixel?.enabled && typeof window.fbq === 'function') window.fbq('track', 'Lead', serviceDetails());
         if (providers.tiktokPixel?.enabled && window.ttq?.track) window.ttq.track('SubmitForm');
         if (providers.pinterestTag?.enabled && typeof window.pintrk === 'function') window.pintrk('track', 'lead');
     }
@@ -116,7 +158,7 @@
     function activateIntegrations() {
         if (!integrationSettings) return;
         const analytics = hasConsent('analytics');
-        const marketing = hasConsent('marketing');
+        const marketing = hasMarketingConsent();
         if (!analytics && !marketing) return;
         const providers = integrationSettings.providers || {};
 
@@ -146,8 +188,11 @@
             const fbq = window.fbq = window.fbq || function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
             if (!fbq.queue) { fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = []; }
             window.fbq('consent', 'grant');
+            // Bez automatického sběru: pixel by jinak ke každé návštěvě přikládal náš e-mail z patičky a četl formuláře.
+            window.fbq('set', 'autoConfig', false, providers.metaPixel.id);
             window.fbq('init', providers.metaPixel.id);
             window.fbq('track', 'PageView');
+            if (SERVICES[currentPath()]) window.fbq('track', 'ViewContent', serviceDetails());
             loadScript('meta', 'https://connect.facebook.net/en_US/fbevents.js');
         }
 
@@ -243,7 +288,7 @@
                 <p>Načtením služby ${service} může dojít k předání technických údajů jejímu poskytovateli.</p>
                 <button type="button" class="privacy-button privacy-button--primary">Povolit a načíst</button>`;
             placeholder.querySelector('button').addEventListener('click', () => {
-                applyChoice({ ...(readChoice() || NOTHING), external: true });
+                allowExternalOnly();
                 frame.focus();
             });
             container.prepend(placeholder);
@@ -265,18 +310,19 @@
     // Při první návštěvě se zeptáme jen tehdy, když je v administraci zapnuté nějaké měření nebo reklama.
     function showFirstVisitNotice() {
         const enabled = Object.values(integrationSettings?.providers || {}).some(item => item?.enabled && item.id);
-        if (!enabled || readChoice() || document.querySelector('.privacy-notice, .privacy-banner.is-visible, .privacy-quick')) return;
+        const choice = readChoice();
+        if (!enabled || (choice && !choice.undecided) || document.querySelector('.privacy-notice, .privacy-banner.is-visible, .privacy-quick')) return;
         const notice = document.createElement('section');
         notice.className = 'privacy-notice';
         notice.setAttribute('aria-label', 'Souhlas s měřením a externím obsahem');
         notice.innerHTML = `
-            <p>S vaším souhlasem měříme návštěvnost a reklamu a zobrazujeme videa a mapy. <a href="/ochrana-osobnich-udaju/#cookies">Podrobnosti</a></p>
+            <p>S vaším souhlasem měříme návštěvnost, zobrazujeme vám naši reklamu na jiných službách a načítáme videa a mapy. <a href="/ochrana-osobnich-udaju/#cookies">Podrobnosti</a></p>
             <div class="privacy-notice__actions">
                 <button type="button" class="privacy-button" data-notice-refuse>Odmítnout</button>
                 <button type="button" class="privacy-button" data-notice-settings>Nastavit</button>
                 <button type="button" class="privacy-button" data-notice-allow>Povolit vše</button>
             </div>`;
-        notice.querySelector('[data-notice-refuse]').addEventListener('click', () => applyChoice(NOTHING));
+        notice.querySelector('[data-notice-refuse]').addEventListener('click', () => applyChoice({ ...NOTHING, external: hasExternalConsent() }));
         notice.querySelector('[data-notice-allow]').addEventListener('click', () => applyChoice({ external: true, analytics: true, marketing: true }));
         notice.querySelector('[data-notice-settings]').addEventListener('click', () => window.IVPPrivacy.showSettings());
         document.body.append(notice);
@@ -308,7 +354,7 @@
         const close = () => { dialog.remove(); trigger?.focus?.(); };
         dialog.querySelector('[data-quick-allow]').addEventListener('click', () => {
             close();
-            applyChoice({ ...(readChoice() || NOTHING), external: true });
+            allowExternalOnly();
             if (typeof action === 'function') action();
         });
         dialog.querySelector('[data-quick-cancel]').addEventListener('click', close);
@@ -342,7 +388,7 @@
                     <label><input type="checkbox" checked disabled><span><strong>Nezbytné</strong> – uložení vaší volby</span></label>
                     <label><input type="checkbox" data-privacy-purpose="external"><span><strong>Mapy, videa a 3D prohlídky</strong> – Google Maps, YouTube, Matterport</span></label>
                     <label><input type="checkbox" data-privacy-purpose="analytics"><span><strong>Měření návštěvnosti</strong> – jak lidé web používají</span></label>
-                    <label><input type="checkbox" data-privacy-purpose="marketing"><span><strong>Reklama</strong> – měření a cílení reklam, například Meta Pixel</span></label>
+                    <label><input type="checkbox" data-privacy-purpose="marketing"><span><strong>Reklama</strong> – měření reklam a jejich cílení na návštěvníky webu, například Meta Pixel</span></label>
                 </fieldset>
                 <a href="/ochrana-osobnich-udaju/#cookies">Podrobnosti o cookies a externích službách</a>
             </div>
