@@ -57,6 +57,11 @@
           "mainEntity": [
             {
               "@type": "Question",
+              "name": "Kdy dostaneme hotový svatební film?",
+              "acceptedAnswer": { "@type": "Answer", "text": "Hotové video dodáme zpravidla do 6–12 týdnů od svatby. Závazný termín uvedeme v nabídce nebo ve smlouvě, takže ho znáte předem." }
+            },
+            {
+              "@type": "Question",
               "name": "Natáčíte svatby po celé České republice?",
               "acceptedAnswer": { "@type": "Answer", "text": "Ano. Základnou Iv Production je Královéhradecký kraj, ale na svatby jezdíme po celé České republice. Doprava po celé ČR je součástí hlavních svatebních balíčků." }
             },
@@ -73,7 +78,7 @@
             {
               "@type": "Question",
               "name": "Jak dlouho budete na svatbě natáčet?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Hlavní svatební balíčky počítají až s 12 hodinami natáčení. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; pro netypický program připravíme rozsah na míru." }
+              "acceptedAnswer": { "@type": "Answer", "text": "Balíček ECO počítá s 10 hodinami natáčení, STANDARD a PREMIUM s 12 hodinami. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; pro netypický program připravíme rozsah na míru." }
             },
             {
               "@type": "Question",
@@ -821,6 +826,31 @@
     <link rel="stylesheet" href="/premium-heroes.css?v=20260827-final">
     <link rel="stylesheet" href="/privacy-consent.css?v=20261229-konverze-1">
     <script src="/privacy-consent.js?v=20261229-konverze-1" defer></script><script src="/contact-bar.js?v=20261229-konverze-1" defer></script>
+    <style>
+        .wedding-hero-trust-item strong b { font: inherit; }
+        .wedding-packages-note { max-width: 46rem; margin: 2.5rem auto 0; padding: 1rem 1.25rem; color: var(--gray-light); text-align: center; border: 1px solid rgba(240, 212, 119, 0.3); border-radius: 1rem; }
+        .wedding-packages-note strong { color: var(--gold-pale); }
+        .wedding-packages-cta { margin: 1.25rem 0 0; text-align: center; }
+        .wedding-packages-cta .btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.8rem 1.5rem; color: var(--gold-pale); text-decoration: none; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(240, 212, 119, 0.45); border-radius: 0.75rem; }
+        .wedding-packages-cta .btn-secondary:hover { border-color: var(--gold-pale); background: rgba(240, 212, 119, 0.1); }
+        .wedding-reviews { padding: 5rem 0 1rem; }
+        .wedding-reviews__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; margin-top: 2.25rem; }
+        .wedding-review { display: flex; flex-direction: column; gap: 1.25rem; justify-content: space-between; margin: 0; padding: 1.5rem; background: rgba(255, 255, 255, 0.035); border: 1px solid rgba(240, 212, 119, 0.2); border-radius: 1rem; }
+        .wedding-review blockquote { margin: 0; color: #f3efe4; font-size: 1.02rem; line-height: 1.7; }
+        .wedding-review figcaption { color: var(--gold-pale); font-weight: 700; }
+        .wedding-review figcaption span { display: block; color: var(--gray-light); font-size: 0.88rem; font-weight: 400; }
+        .wedding-reviews__note { max-width: 46rem; margin: 1.5rem auto 0; color: var(--gray-light); font-size: 0.9rem; text-align: center; }
+        .wedding-reviews__note a { color: var(--gold-pale); text-decoration: underline; }
+        @media (max-width: 700px) {
+            .wedding-reviews { padding-top: 3.5rem; }
+            .wedding-packages-note { margin-inline: 1rem; }
+            .package-showcase-extras .container, .package-showcase-partners .container { padding-inline: 1rem; }
+            .wedding-reviews__grid { grid-template-columns: 1fr; }
+            /* Doplňky a partneři se na mobilu posouvají do strany, aby stránka nebyla zbytečně dlouhá. */
+            .package-showcase-extras .package-grid, .package-showcase-partners .package-grid { display: flex; gap: 0.9rem; overflow-x: auto; padding: 0.75rem 0 1rem; scroll-snap-type: x mandatory; }
+            .package-showcase-extras .package-grid > *, .package-showcase-partners .package-grid > * { flex: 0 0 86%; width: auto; scroll-snap-align: start; }
+        }
+    </style>
 </head>
 
 <body class="page-wedding">
@@ -888,7 +918,7 @@
             <p class="wedding-hero-lead premium-hero-lead">Přirozeně zachytíme emoce, hlasy i okamžiky, které během svatby utečou nejrychleji. Výsledkem je film, který nebude jen záznamem, ale skutečnou vzpomínkou.</p>
             <div class="wedding-hero-actions premium-hero-actions">
                 <a href="#poptavka" class="btn btn-primary">Ověřit volný termín</a>
-                <a href="#ukazky" class="btn btn-secondary">Pustit si ukázky filmů</a>
+                <a href="#ukazky" class="btn btn-secondary" data-play-first-film>▶ Přehrát svatební film</a>
             </div>
             <div class="wedding-hero-trust premium-hero-trust" role="list" aria-label="Ověřené informace o svatební produkci">
                 <div class="wedding-hero-trust-item premium-hero-trust-item" role="listitem">
@@ -896,14 +926,49 @@
                     <span>37+ Google recenzí</span>
                 </div>
                 <div class="wedding-hero-trust-item premium-hero-trust-item" role="listitem">
-                    <strong>Až 12 hodin</strong>
-                    <span>natáčení vašeho dne</span>
+                    <strong>od <b data-lowest-price>20 900 Kč</b></strong>
+                    <span>doprava po ČR v ceně</span>
                 </div>
                 <div class="wedding-hero-trust-item premium-hero-trust-item" role="listitem">
-                    <strong>2 roky</strong>
-                    <span>uschování vašich záznamů</span>
+                    <strong>6–12 týdnů</strong>
+                    <span>obvyklé dodání filmu</span>
                 </div>
             </div>
+        </div>
+    </section>
+
+
+    <section class="related-work" id="ukazky" data-portfolio-slider data-portfolio-categories="svatby" data-portfolio-title="Ukázky z portfolia" data-portfolio-accent="svatebních filmů"></section>
+
+    <section class="section package-showcase package-showcase-main" id="balicky" style="background: linear-gradient(180deg, var(--secondary) 0%, var(--dark) 100%);" data-package-page="svatby" data-package-group="main">
+        <div class="container">
+            <p class="package-section-kicker">Svatební video</p>
+            <h2 class="section-title">Vyberte si rozsah, <span>ne kompromis</span></h2>
+            <p class="section-subtitle">Každý balíček můžete před finálním potvrzením doladit podle vašeho dne, místa i priorit.</p>
+            <div class="pricing-grid" data-packages-list></div>
+            <p class="wedding-packages-note"><strong>Kdy film dostanete?</strong> Hotové video dodáme zpravidla do 6–12 týdnů od svatby. Závazný termín máte v nabídce nebo smlouvě.</p>
+            <p class="wedding-packages-cta"><a href="#poptavka" class="btn btn-secondary">Nevíte, který balíček? Poradíme</a></p>
+        </div>
+    </section>
+
+    <section class="wedding-reviews" id="recenze" aria-labelledby="wedding-reviews-title">
+        <div class="container">
+            <h2 class="section-title" id="wedding-reviews-title">Co říkají <span>naši novomanželé</span></h2>
+            <div class="wedding-reviews__grid">
+                <figure class="wedding-review">
+                    <blockquote>Když jsme plánovali svatbu, tak jsme opravdu pečlivě vybírali kameramana. Nakonec jsme zvolili IV production a rozhodně nelitujeme. Perfektní spolupráce, příjemná komunikace. Naše svatební video si pouštím pravidelně a pořád jsem z něj nadšená. :-)</blockquote>
+                    <figcaption>Hanka Kryšpínová<span>recenze na Googlu</span></figcaption>
+                </figure>
+                <figure class="wedding-review">
+                    <blockquote>Jsem ráda, že jsem si u manžela svatební video prosadila. Byla to ta nejlepší svatební investice. Natáčení jsme si moc užili a vzpomínáme na něj, hlavně díky milému a profesionálnímu přístupu pana kameramana.</blockquote>
+                    <figcaption>Tereza Koubková<span>recenze na Googlu</span></figcaption>
+                </figure>
+                <figure class="wedding-review">
+                    <blockquote>Geno a Maky nám natáčeli náš svatební den a výsledek je nádherný! Ačkoliv jsme o nich většinu času nevěděli, tak máme krásnou vzpomínku. Moc děkujeme a určitě všem doporučujeme :)</blockquote>
+                    <figcaption>Tereza Borkova<span>recenze na Googlu</span></figcaption>
+                </figure>
+            </div>
+            <p class="wedding-reviews__note">Vybrali jsme recenze svatebních párů z Googlu. Samostatně neověřujeme, zda jejich autoři naše služby využili. <a href="/#recenze">Přečíst další recenze</a></p>
         </div>
     </section>
 
@@ -916,42 +981,6 @@
                 <div class="wedding-promise"><strong>Zvuk, který vrací emoce</strong><span>Sliby, proslovy i smích hostů mají ve filmu stejné místo jako obraz.</span></div>
                 <div class="wedding-promise"><strong>Jasná domluva předem</strong><span>Rozsah, termín i předání máte přehledně potvrzené, bez nepříjemných překvapení.</span></div>
             </div>
-        </div>
-    </section>
-
-    <section class="related-work" id="ukazky" data-portfolio-slider data-portfolio-categories="svatby" data-portfolio-title="Ukázky z portfolia" data-portfolio-accent="svatebních filmů"></section>
-
-    <section class="section">
-        <div class="container">
-            <h2 class="section-title">Co dostanete <span>ve svém příběhu</span></h2>
-            <p class="section-subtitle">Promyšlenou produkci, která dává prostor vám, vašim lidem i atmosféře dne.</p>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <h3>Film s vaším rytmem</h3>
-                    <p>Výsledek stavíme na vašich momentech, ne na univerzální šabloně.</p>
-                </div>
-                <div class="feature-card">
-                    <h3>Obraz, který má prostor</h3>
-                    <p>Dronové i detailní záběry používáme tam, kde skutečně posílí příběh.</p>
-                </div>
-                <div class="feature-card">
-                    <h3>Více perspektiv ve správnou chvíli</h3>
-                    <p>Podle zvoleného balíčku pracujeme ve dvou, aby podstatné okamžiky nezůstaly mimo záběr.</p>
-                </div>
-                <div class="feature-card">
-                    <h3>Hudba i autentický zvuk</h3>
-                    <p>Film má emoci v obraze, ale i ve slovech, slibech, proslovech a skutečném smíchu.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="section package-showcase package-showcase-main" id="balicky" style="background: linear-gradient(180deg, var(--secondary) 0%, var(--dark) 100%);" data-package-page="svatby" data-package-group="main">
-        <div class="container">
-            <p class="package-section-kicker">Svatební video</p>
-            <h2 class="section-title">Vyberte si rozsah, <span>ne kompromis</span></h2>
-            <p class="section-subtitle">Každý balíček můžete před finálním potvrzením doladit podle vašeho dne, místa i priorit.</p>
-            <div class="pricing-grid" data-packages-list></div>
         </div>
     </section>
 
@@ -1002,22 +1031,12 @@
                 <article class="wedding-process-step">
                     <div class="wedding-step-number">03 · FILM</div>
                     <strong>Předáme vzpomínku, ne jen soubory</strong>
-                    <p>Pečlivý střih, hudba, zvuk a výstup, který si budete chtít pustit znovu i za mnoho let.</p>
+                    <p>Pečlivý střih, hudba, zvuk a výstup, který si budete chtít pustit znovu i za mnoho let. Hotovo máte zpravidla do 6–12 týdnů.</p>
                 </article>
             </div>
         </div>
     </section>
 
-    <section class="wedding-final">
-        <div class="container">
-            <h2 class="section-title">Chcete mít jistotu, že váš den <span>nezůstane jen v paměti?</span></h2>
-            <p class="section-subtitle">Pošlete datum a místo svatby. Nezávazně ověříme dostupnost a navrhneme rozsah, který bude dávat smysl právě vám.</p>
-            <div class="wedding-final-actions">
-                <a href="#poptavka" class="btn btn-primary">Ověřit termín svatby</a>
-                <a href="tel:+420773210194" class="btn btn-secondary">Zavolat +420 773 210 194</a>
-            </div>
-        </div>
-    </section>
 
     <section class="service-faq" aria-labelledby="wedding-faq-title">
         <div class="service-faq__container">
@@ -1027,6 +1046,10 @@
                 <p class="service-faq__lead">Praktické odpovědi k termínu, průběhu natáčení, dronu i společnému balíčku videa a fotografování.</p>
             </header>
             <div class="service-faq__list">
+                <details>
+                    <summary>Kdy dostaneme hotový svatební film?</summary>
+                    <p>Hotové video dodáme zpravidla do 6–12 týdnů od svatby. Závazný termín uvedeme v nabídce nebo ve smlouvě, takže ho znáte předem.</p>
+                </details>
                 <details>
                     <summary>Natáčíte svatby po celé České republice?</summary>
                     <p>Ano. Základnou Iv Production je Královéhradecký kraj, ale na svatby jezdíme po celé České republice. Doprava po celé ČR je součástí hlavních svatebních balíčků.</p>
@@ -1041,7 +1064,7 @@
                 </details>
                 <details>
                     <summary>Jak dlouho budete na svatbě natáčet?</summary>
-                    <p>Hlavní svatební balíčky počítají až s 12 hodinami natáčení. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; pro netypický program připravíme rozsah na míru.</p>
+                    <p>Balíček ECO počítá s 10 hodinami natáčení, STANDARD a PREMIUM s 12 hodinami. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; pro netypický program připravíme rozsah na míru.</p>
                 </details>
                 <details>
                     <summary>Jsou součástí svatebního videa také záběry z dronu?</summary>
@@ -1255,6 +1278,22 @@
     </div>
 
     <script>
+        // Cena nahoře se řídí cenou prvního balíčku, i když ji změníte v administraci.
+        const syncLowestPrice = () => {
+            const price = document.querySelector('#balicky .pricing-price span')?.textContent.trim();
+            if (price) document.querySelector('[data-lowest-price]').textContent = price;
+        };
+        document.addEventListener('DOMContentLoaded', syncLowestPrice);
+        document.addEventListener('ivp:content-applied', syncLowestPrice);
+
+        // Tlačítko nahoře rovnou přehraje první film z portfolia. Bez portfolia jen odroluje na ukázky.
+        document.querySelector('[data-play-first-film]').addEventListener('click', (event) => {
+            const film = document.querySelector('#ukazky .premium-work-slider__viewport button');
+            if (!film) return;
+            event.preventDefault();
+            film.click();
+        });
+
         // Back to Top Logic
         const backToTopBtn = document.querySelector('.back-to-top');
         if (backToTopBtn) {
