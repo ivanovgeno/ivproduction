@@ -7,7 +7,7 @@ $allowed = [
     'index.html', 'svatby.html', 'reality.html', 'plesy.html', 'fotobudka.html', '360budka.html',
     'promo.html', 'reels.html', 'konference.html', 'podcast.html', 'portfolio.html', 'blog.html',
     'kontakt.html', 'ivshop.html', 'tehotenska-a-newborn-videa.html', 'ochrana-osobnich-udaju.html',
-    'obchodni-podminky.html', 'marketingovy-souhlas.html',
+    'obchodni-podminky.html', 'marketingovy-souhlas.html', 'odstoupeni-od-smlouvy.html',
 ];
 $file = trim((string) ($_GET['file'] ?? 'index.html'));
 if (!in_array($file, $allowed, true) || !is_file(__DIR__ . '/' . $file)) {

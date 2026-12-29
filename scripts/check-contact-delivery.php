@@ -43,6 +43,14 @@ try {
     check(count(ivp_contact_list('', 0, $directory)['items']) === 50, 'Page size must be bounded.');
     check(count(ivp_contact_list('', 50, $directory)['items']) === 1, 'Next page must preserve remaining inquiry.');
     check(trim((string) file_get_contents($directory . '/.htaccess')) === 'Require all denied', 'Archive must deny public access.');
+    check(ivp_contact_valid_id(ivp_contact_new_id()), 'Generated ID must be valid.');
+    check(ivp_contact_recent_count('Svatby', 3600, $directory) === 0, 'Old records must not count as recent.');
+    check(ivp_contact_store([...$inquiry, 'id' => ivp_contact_new_id()], $directory), 'Recent record write failed.');
+    check(ivp_contact_recent_count('Svatby', 3600, $directory) === 1, 'Recent record must be counted.');
+    check(ivp_contact_recent_count('Reality', 3600, $directory) === 0, 'Other sources must not be counted.');
+    check(!ivp_contact_delete('../outside', $directory), 'Delete must reject traversal.');
+    check(ivp_contact_delete($id, $directory) && ivp_contact_read($id, $directory) === null, 'Delete must remove the inquiry.');
+    check(!ivp_contact_delete($id, $directory), 'Repeated delete must report failure.');
     echo "Contact MIME, archive failure recovery, injection protection, search and pagination passed.\n";
 } finally {
     foreach (glob($directory . '/*') ?: [] as $file) unlink($file);

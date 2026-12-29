@@ -9,7 +9,7 @@ const pageFiles = fs.readdirSync(root, { withFileTypes: true })
 
 const rootFiles = new Set([
     ...pageFiles,
-    '404.html', '.htaccess', 'robots.txt', 'sitemap.xml', 'sitemap.php', 'page.php', 'kontakt-handler.php',
+    '404.html', '.htaccess', 'robots.txt', 'sitemap.xml', 'sitemap.php', 'page.php', 'kontakt-handler.php', 'odstoupeni-handler.php',
     'blog-index.php', 'blog-post.php'
 ]);
 const rootExtensions = new Set(['.css', '.js', '.json', '.webmanifest', '.ico', '.png', '.jpg', '.jpeg', '.webp', '.svg', '.mp4', '.webm']);

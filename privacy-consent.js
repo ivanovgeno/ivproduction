@@ -1,31 +1,66 @@
 (() => {
     'use strict';
 
-    // Nová verze vyžádá nový souhlas i od návštěvníků, kteří dříve povolili jen externí vložený obsah.
-    const STORAGE_KEY = 'ivp_privacy_choice_v2';
-    const CHOICE_ALL = 'external-content';
-    const CHOICE_NECESSARY = 'necessary-only';
+    // Verze 3: samostatný souhlas pro každý účel a omezená platnost. Starší souhrnný souhlas se nepřebírá.
+    const STORAGE_KEY = 'ivp_privacy_choice_v3';
+    const LEGACY_KEY = 'ivp_privacy_choice_v2';
+    const DAY = 24 * 60 * 60 * 1000;
+    const CONSENT_DAYS = 365;
+    const REFUSAL_DAYS = 180;
+    const PURPOSES = ['external', 'analytics', 'marketing'];
+    const NOTHING = { external: false, analytics: false, marketing: false };
     let pendingAction = null;
-    let memoryChoice = '';
+    let memoryChoice = null;
     let integrationSettings = null;
     const loadedIntegrations = new Set();
 
+    function validChoice(value) {
+        if (!value || typeof value !== 'object' || !Number.isFinite(value.savedAt)) return null;
+        const days = PURPOSES.some(purpose => value[purpose] === true) ? CONSENT_DAYS : REFUSAL_DAYS;
+        const age = Date.now() - value.savedAt;
+        return age >= 0 && age < days * DAY ? value : null;
+    }
+
     function readChoice() {
         try {
-            const value = window.localStorage.getItem(STORAGE_KEY);
-            return value === CHOICE_ALL || value === CHOICE_NECESSARY ? value : memoryChoice;
+            window.localStorage.removeItem(LEGACY_KEY);
+            return validChoice(JSON.parse(window.localStorage.getItem(STORAGE_KEY) || 'null')) || validChoice(memoryChoice);
         } catch (_) {
-            return memoryChoice;
+            return validChoice(memoryChoice);
         }
     }
 
-    function saveChoice(value) {
-        memoryChoice = value;
-        try { window.localStorage.setItem(STORAGE_KEY, value); } catch (_) { /* Storage can be unavailable. */ }
+    function hasConsent(purpose) {
+        return readChoice()?.[purpose] === true;
     }
 
     function hasExternalConsent() {
-        return readChoice() === CHOICE_ALL;
+        return hasConsent('external');
+    }
+
+    function clearTrackingCookies() {
+        const pattern = /^(?:_ga|_gid|_gat|_gcl|_fb|_clck|_clsk|_hj|_tt|_pin|_li|_uet)/;
+        const host = location.hostname.replace(/^www\./, '');
+        document.cookie.split(';').map(item => item.split('=')[0].trim()).filter(name => pattern.test(name)).forEach((name) => {
+            ['', `; domain=.${host}`, `; domain=${location.hostname}`].forEach((domain) => {
+                document.cookie = `${name}=; Max-Age=0; path=/${domain}`;
+            });
+        });
+    }
+
+    function applyChoice(choice) {
+        const before = readChoice() || NOTHING;
+        const next = { savedAt: Date.now() };
+        PURPOSES.forEach((purpose) => { next[purpose] = choice[purpose] === true; });
+        memoryChoice = next;
+        try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (_) { /* Storage can be unavailable. */ }
+
+        if (next.external) activateEmbeds();
+        else deactivateEmbeds();
+        const withdrawn = ['analytics', 'marketing'].some(purpose => before[purpose] && !next[purpose]);
+        if (withdrawn) deactivateIntegrations();
+        else activateIntegrations();
+        window.dispatchEvent(new CustomEvent('ivp:privacy-change', { detail: { external: next.external, analytics: next.analytics, marketing: next.marketing } }));
     }
 
     function activateEmbeds() {
@@ -62,26 +97,35 @@
     }
 
     function activateIntegrations() {
-        if (!hasExternalConsent() || !integrationSettings) return;
+        if (!integrationSettings) return;
+        const analytics = hasConsent('analytics');
+        const marketing = hasConsent('marketing');
+        if (!analytics && !marketing) return;
         const providers = integrationSettings.providers || {};
 
-        if (providers.gtm?.enabled && providers.gtm.id && !loadedIntegrations.has('gtm')) {
+        // Kontejner GTM může obsahovat měření i reklamu, proto vyžaduje oba souhlasy.
+        if (analytics && marketing && providers.gtm?.enabled && providers.gtm.id && !loadedIntegrations.has('gtm')) {
             window.dataLayer = window.dataLayer || [];
             window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
             loadScript('gtm', `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(providers.gtm.id)}`);
         }
 
-        const googleIds = [providers.ga4, providers.googleAds].filter(item => item?.enabled && item.id).map(item => item.id);
+        const googleIds = [analytics && providers.ga4, marketing && providers.googleAds].filter(item => item?.enabled && item.id).map(item => item.id);
         if (googleIds.length && !loadedIntegrations.has('google')) {
             window.dataLayer = window.dataLayer || [];
             window.gtag = window.gtag || function () { window.dataLayer.push(arguments); };
             window.gtag('js', new Date());
-            window.gtag('consent', 'default', { analytics_storage: 'granted', ad_storage: 'granted', ad_user_data: 'granted', ad_personalization: 'granted' });
+            window.gtag('consent', 'default', {
+                analytics_storage: analytics ? 'granted' : 'denied',
+                ad_storage: marketing ? 'granted' : 'denied',
+                ad_user_data: marketing ? 'granted' : 'denied',
+                ad_personalization: marketing ? 'granted' : 'denied'
+            });
             googleIds.forEach(id => window.gtag('config', id));
             loadScript('google', `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(googleIds[0])}`);
         }
 
-        if (providers.metaPixel?.enabled && providers.metaPixel.id && !loadedIntegrations.has('meta')) {
+        if (marketing && providers.metaPixel?.enabled && providers.metaPixel.id && !loadedIntegrations.has('meta')) {
             const fbq = window.fbq = window.fbq || function () { fbq.callMethod ? fbq.callMethod.apply(fbq, arguments) : fbq.queue.push(arguments); };
             if (!fbq.queue) { fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = []; }
             window.fbq('consent', 'grant');
@@ -90,12 +134,12 @@
             loadScript('meta', 'https://connect.facebook.net/en_US/fbevents.js');
         }
 
-        if (providers.microsoftClarity?.enabled && providers.microsoftClarity.id && !loadedIntegrations.has('clarity')) {
+        if (analytics && providers.microsoftClarity?.enabled && providers.microsoftClarity.id && !loadedIntegrations.has('clarity')) {
             window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
             loadScript('clarity', `https://www.clarity.ms/tag/${encodeURIComponent(providers.microsoftClarity.id)}`);
         }
 
-        if (providers.tiktokPixel?.enabled && providers.tiktokPixel.id && !loadedIntegrations.has('tiktok')) {
+        if (marketing && providers.tiktokPixel?.enabled && providers.tiktokPixel.id && !loadedIntegrations.has('tiktok')) {
             const ttq = window.ttq = window.ttq || [];
             ttq.methods = ['page', 'track', 'identify', 'instances', 'debug', 'on', 'off', 'once', 'ready', 'alias', 'group', 'enableCookie', 'disableCookie'];
             ttq.setAndDefer = (target, method) => { target[method] = function () { target.push([method].concat([].slice.call(arguments))); }; };
@@ -105,14 +149,14 @@
             ttq.page();
         }
 
-        if (providers.linkedinInsight?.enabled && providers.linkedinInsight.id && !loadedIntegrations.has('linkedin')) {
+        if (marketing && providers.linkedinInsight?.enabled && providers.linkedinInsight.id && !loadedIntegrations.has('linkedin')) {
             window._linkedin_partner_id = providers.linkedinInsight.id;
             window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
             window._linkedin_data_partner_ids.push(providers.linkedinInsight.id);
             loadScript('linkedin', 'https://snap.licdn.com/li.lms-analytics/insight.min.js');
         }
 
-        if (providers.pinterestTag?.enabled && providers.pinterestTag.id && !loadedIntegrations.has('pinterest')) {
+        if (marketing && providers.pinterestTag?.enabled && providers.pinterestTag.id && !loadedIntegrations.has('pinterest')) {
             const pintrk = window.pintrk = window.pintrk || function () { pintrk.queue.push(Array.prototype.slice.call(arguments)); };
             pintrk.queue = pintrk.queue || []; pintrk.version = '3.0';
             window.pintrk('load', providers.pinterestTag.id);
@@ -120,12 +164,12 @@
             loadScript('pinterest', 'https://s.pinimg.com/ct/core.js');
         }
 
-        if (providers.sklikRetargeting?.enabled && providers.sklikRetargeting.id && !loadedIntegrations.has('sklik')) {
+        if (marketing && providers.sklikRetargeting?.enabled && providers.sklikRetargeting.id && !loadedIntegrations.has('sklik')) {
             window.seznam_retargeting_id = Number(providers.sklikRetargeting.id);
             loadScript('sklik', 'https://c.seznam.cz/js/rc.js');
         }
 
-        if (providers.hotjar?.enabled && providers.hotjar.id && !loadedIntegrations.has('hotjar')) {
+        if (analytics && providers.hotjar?.enabled && providers.hotjar.id && !loadedIntegrations.has('hotjar')) {
             window.hj = window.hj || function () { (window.hj.q = window.hj.q || []).push(arguments); };
             window._hjSettings = { hjid: Number(providers.hotjar.id), hjsv: 6 };
             loadScript('hotjar', `https://static.hotjar.com/c/hotjar-${encodeURIComponent(providers.hotjar.id)}.js?sv=6`);
@@ -144,6 +188,7 @@
         }
         if (typeof window.fbq === 'function') window.fbq('consent', 'revoke');
         if (typeof window.ttq?.disableCookie === 'function') window.ttq.disableCookie();
+        clearTrackingCookies();
         if (loadedIntegrations.size) window.setTimeout(() => window.location.reload(), 80);
     }
 
@@ -180,14 +225,15 @@
                 <p>Načtením služby ${service} může dojít k předání technických údajů jejímu poskytovateli.</p>
                 <button type="button" class="privacy-button privacy-button--primary">Povolit a načíst</button>`;
             placeholder.querySelector('button').addEventListener('click', () => {
-                requestExternalConsent(() => frame.focus());
+                applyChoice({ ...(readChoice() || NOTHING), external: true });
+                frame.focus();
             });
             container.prepend(placeholder);
         });
     }
 
     function ensurePrivacySettingsLinks() {
-        document.querySelectorAll('.footer-legal').forEach((container) => {
+        document.querySelectorAll('.footer-legal, .family-footer nav, .article-footer__links').forEach((container) => {
             if (container.querySelector('[data-privacy-open]')) return;
             const button = document.createElement('button');
             button.type = 'button';
@@ -210,43 +256,51 @@
         banner.innerHTML = `
             <div class="privacy-banner__copy">
                 <h2 id="privacy-banner-title">Nastavení soukromí</h2>
-                <p>Web používá nezbytné úložiště pro vaši volbu. Analytika, reklamní měření, Google Maps, YouTube a Matterport se načtou jen s vaším souhlasem.</p>
-                <a href="/ochrana-osobnich-udaju/">Podrobnosti o zpracování údajů</a>
+                <p data-privacy-reason hidden>Pro zobrazení tohoto obsahu je potřeba povolit mapy, videa a 3D prohlídky.</p>
+                <p>Bez vašeho souhlasu ukládáme jen vaši volbu soukromí. Vyberte, co dalšího povolíte. Volbu můžete kdykoli změnit v patičce webu.</p>
+                <fieldset class="privacy-options">
+                    <legend>Co povolit</legend>
+                    <label><input type="checkbox" checked disabled><span><strong>Nezbytné</strong> – uložení vaší volby</span></label>
+                    <label><input type="checkbox" data-privacy-purpose="external"><span><strong>Mapy, videa a 3D prohlídky</strong> – Google Maps, YouTube, Matterport</span></label>
+                    <label><input type="checkbox" data-privacy-purpose="analytics"><span><strong>Měření návštěvnosti</strong> – jak lidé web používají</span></label>
+                    <label><input type="checkbox" data-privacy-purpose="marketing"><span><strong>Reklama</strong> – měření a cílení reklam, například Meta Pixel</span></label>
+                </fieldset>
+                <a href="/ochrana-osobnich-udaju/#cookies">Podrobnosti o cookies a externích službách</a>
             </div>
             <div class="privacy-banner__actions">
                 <button type="button" class="privacy-button" data-privacy-necessary>Pouze nezbytné</button>
-                <button type="button" class="privacy-button privacy-button--primary" data-privacy-allow>Povolit vše</button>
+                <button type="button" class="privacy-button" data-privacy-save>Uložit výběr</button>
+                <button type="button" class="privacy-button" data-privacy-allow>Povolit vše</button>
             </div>`;
+
+        const purposeInputs = [...banner.querySelectorAll('[data-privacy-purpose]')];
 
         function hideBanner() {
             banner.classList.remove('is-visible');
             banner.setAttribute('aria-hidden', 'true');
         }
 
-        function showBanner(focus = false) {
+        function showBanner(reason = false) {
+            const choice = readChoice() || NOTHING;
+            purposeInputs.forEach((input) => { input.checked = choice[input.dataset.privacyPurpose] === true; });
+            banner.querySelector('[data-privacy-reason]').hidden = !reason;
             banner.classList.add('is-visible');
             banner.setAttribute('aria-hidden', 'false');
-            if (focus) banner.querySelector('[data-privacy-allow]')?.focus();
+            (reason ? purposeInputs[0] : banner.querySelector('[data-privacy-necessary]')).focus();
         }
 
-        banner.querySelector('[data-privacy-necessary]').addEventListener('click', () => {
-            pendingAction = null;
-            saveChoice(CHOICE_NECESSARY);
-            deactivateEmbeds();
-            deactivateIntegrations();
-            hideBanner();
-            window.dispatchEvent(new CustomEvent('ivp:privacy-change', { detail: { external: false } }));
-        });
-
-        banner.querySelector('[data-privacy-allow]').addEventListener('click', () => {
-            saveChoice(CHOICE_ALL);
-            activateEmbeds();
-            hideBanner();
+        function finish(choice) {
             const action = pendingAction;
             pendingAction = null;
-            window.dispatchEvent(new CustomEvent('ivp:privacy-change', { detail: { external: true } }));
-            activateIntegrations();
-            if (typeof action === 'function') action();
+            hideBanner();
+            applyChoice(choice);
+            if (choice.external && typeof action === 'function') action();
+        }
+
+        banner.querySelector('[data-privacy-necessary]').addEventListener('click', () => finish(NOTHING));
+        banner.querySelector('[data-privacy-allow]').addEventListener('click', () => finish({ external: true, analytics: true, marketing: true }));
+        banner.querySelector('[data-privacy-save]').addEventListener('click', () => {
+            finish(Object.fromEntries(purposeInputs.map(input => [input.dataset.privacyPurpose, input.checked])));
         });
 
         document.body.append(banner);
@@ -254,7 +308,7 @@
         window.IVPPrivacy = {
             hasExternalConsent,
             requestExternalConsent,
-            showSettings: () => showBanner(true)
+            showSettings: () => { pendingAction = null; showBanner(); }
         };
 
         if (hasExternalConsent()) activateEmbeds();
@@ -269,18 +323,6 @@
             showBanner(true);
             return false;
         }
-    }
-
-    function requestExternalConsent(action) {
-        if (hasExternalConsent()) {
-            if (typeof action === 'function') action();
-            return true;
-        }
-        pendingAction = typeof action === 'function' ? action : null;
-        document.querySelector('[data-privacy-banner]')?.classList.add('is-visible');
-        document.querySelector('[data-privacy-banner]')?.setAttribute('aria-hidden', 'false');
-        document.querySelector('[data-privacy-allow]')?.focus();
-        return false;
     }
 
     document.addEventListener('DOMContentLoaded', () => {

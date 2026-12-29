@@ -72,10 +72,8 @@ $name = clean_field('name', 120);
 $email = clean_field('email', 254);
 $service = clean_field('service', 100);
 $message = clean_field('message', 4000);
-$consentValue = $_POST['consent'] ?? '';
-$consent = is_string($consentValue) ? $consentValue : '';
 
-if ($name === '' || $message === '' || $consent !== '1' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+if ($name === '' || $message === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     redirect_to_form('error', $returnTo);
 }
 

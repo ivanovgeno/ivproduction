@@ -39,6 +39,20 @@ function ivp_contact_message(string $id, string $subject, string $body, string $
     ];
 }
 
+function ivp_contact_new_id(): string
+{
+    return gmdate('Ymd\THis\Z') . '-' . bin2hex(random_bytes(12));
+}
+
+function ivp_contact_send(array $delivery): bool
+{
+    try {
+        return mail($delivery['recipient'], $delivery['subject'], $delivery['body'], $delivery['headers'], $delivery['parameters']);
+    } catch (Throwable $error) {
+        return false;
+    }
+}
+
 function ivp_contact_valid_id(string $id): bool
 {
     return preg_match('/^\d{8}T\d{6}Z-[a-f0-9]{24}$/', $id) === 1;
@@ -112,4 +126,24 @@ function ivp_contact_list(string $search = '', int $offset = 0, string $director
         $items[] = array_intersect_key($item, array_flip(['id', 'createdAt', 'name', 'email', 'source', 'mailStatus']));
     }
     return ['items' => array_slice($items, max(0, $offset), 50), 'total' => count($items), 'offset' => max(0, $offset), 'limit' => 50];
+}
+
+function ivp_contact_delete(string $id, string $directory = IVP_CONTACT_DIRECTORY): bool
+{
+    if (!ivp_contact_valid_id($id)) return false;
+    $file = $directory . '/' . $id . '.json';
+    return is_file($file) && @unlink($file);
+}
+
+/** Counts recent records of one source; IDs start with their UTC creation time. */
+function ivp_contact_recent_count(string $source, int $seconds, string $directory = IVP_CONTACT_DIRECTORY): int
+{
+    $since = gmdate('Ymd\THis\Z', time() - $seconds);
+    $count = 0;
+    foreach (glob($directory . '/*.json') ?: [] as $file) {
+        $id = basename($file, '.json');
+        if (strcmp($id, $since) < 0) continue;
+        if ((ivp_contact_read($id, $directory)['source'] ?? '') === $source) $count++;
+    }
+    return $count;
 }

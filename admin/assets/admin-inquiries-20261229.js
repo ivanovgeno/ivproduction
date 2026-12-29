@@ -23,6 +23,25 @@
         if (!response.ok || !data.ok) throw new Error(data.error || 'Poptávky nelze načíst.');
         return data;
     }
+    async function remove(item) {
+        if (!confirm('Trvale smazat poptávku od ' + item.name + '? Tuto akci nelze vrátit. Kopie v e-mailové schránce zůstane.')) return;
+        const target = $('inquiryDetail');
+        try {
+            const response = await fetch('api/inquiries.php', {
+                method: 'POST',
+                headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': document.body.dataset.csrf },
+                body: JSON.stringify({ action: 'delete', id: item.id })
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok || !data.ok) throw new Error(data.error || 'Poptávku se nepodařilo smazat.');
+            selected = '';
+            if (offset > 0 && offset >= total - 1) offset -= 50;
+            target.replaceChildren(element('p', 'Poptávka byla smazána.'));
+            load();
+        } catch (error) {
+            alert(error.message);
+        }
+    }
     async function detail(id) {
         const request = ++detailRequest;
         selected = id;
@@ -34,7 +53,10 @@
             if (request !== detailRequest) return;
             const reply = element('a', 'Odpovědět e-mailem', 'button');
             reply.href = 'mailto:' + encodeURIComponent(item.email) + '?subject=' + encodeURIComponent('Re: ' + item.subject);
-            target.replaceChildren(element('h3', item.subject), element('p', date(item.createdAt) + ' · ' + item.source), element('p', item.name + ' · ' + item.email), element('p', labels[item.mailStatus] || labels.pending, 'inquiry-status ' + item.mailStatus), element('p', 'Stav potvrzuje pouze předání odesílacímu serveru. Doručení a složku ověřte ve své e-mailové schránce.'), reply, element('pre', item.body), element('small', 'ID: ' + item.id));
+            const removeButton = element('button', 'Smazat poptávku', 'button');
+            removeButton.type = 'button';
+            removeButton.addEventListener('click', () => remove(item));
+            target.replaceChildren(element('h3', item.subject), element('p', date(item.createdAt) + ' · ' + item.source), element('p', item.name + ' · ' + item.email), element('p', labels[item.mailStatus] || labels.pending, 'inquiry-status ' + item.mailStatus), element('p', 'Stav potvrzuje pouze předání odesílacímu serveru. Doručení a složku ověřte ve své e-mailové schránce.'), reply, ' ', removeButton, element('pre', item.body), element('small', 'ID: ' + item.id));
             target.focus({ preventScroll: true });
         } catch (error) {
             if (request === detailRequest) target.replaceChildren(element('p', error.message));

@@ -25,6 +25,9 @@ const specialFiles = new Map([
     ['/svatebni-blog/', 'blog.html']
 ]);
 
+// Veřejné stránky s noindex, které záměrně nejsou v sitemapě.
+const unlistedPages = new Map([['/odstoupeni-od-smlouvy/', 'odstoupeni-od-smlouvy.html']]);
+
 const oldRedirects = new Map([
     ['/predsvatebni-videa/', '/svatby/'],
     ['/svatebni-videa/', '/svatby/'],
@@ -146,7 +149,7 @@ for (const absoluteUrl of urls) {
             continue;
         }
 
-        const diskPath = path.join(root, pathname.replace(/^\//, ''));
+        const diskPath = path.join(root, (attribute === 'href' && unlistedPages.get(pathname)) || pathname.replace(/^\//, ''));
         if (!fs.existsSync(diskPath)) fail(`${route}: ${attribute}="${value}" odkazuje na chybějící lokální cíl`);
     }
 

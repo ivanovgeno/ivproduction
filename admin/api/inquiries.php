@@ -5,6 +5,15 @@ require_once IVP_ROOT . '/inc/contact-delivery.php';
 ivp_require_auth(true);
 header('Cache-Control: no-store');
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    ivp_require_csrf();
+    $payload = ivp_read_payload();
+    $id = is_string($payload['id'] ?? null) ? $payload['id'] : '';
+    if (($payload['action'] ?? '') !== 'delete') ivp_json(['ok' => false, 'error' => 'Neznámá akce.'], 400);
+    if (ivp_contact_read($id) === null) ivp_json(['ok' => false, 'error' => 'Poptávka neexistuje.'], 404);
+    if (!ivp_contact_delete($id)) ivp_json(['ok' => false, 'error' => 'Poptávku se nepodařilo smazat.'], 500);
+    ivp_json(['ok' => true]);
+}
 if ($_SERVER['REQUEST_METHOD'] !== 'GET') ivp_json(['ok' => false, 'error' => 'Nepodporovaná metoda.'], 405);
 if (isset($_GET['id'])) {
     $id = is_string($_GET['id']) ? $_GET['id'] : '';

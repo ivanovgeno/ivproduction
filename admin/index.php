@@ -211,6 +211,6 @@ $config = ivp_config();
 <script src="assets/admin-wedding-galleries-20260907.js?v=1"></script>
 <script src="assets/admin-reality-showcase-20260914.js?v=1"></script>
 <script src="assets/admin-integrations-20260912.js?v=1"></script>
-<script src="assets/admin-inquiries-20261005.js"></script>
+<script src="assets/admin-inquiries-20261229.js"></script>
 </body>
 </html>
