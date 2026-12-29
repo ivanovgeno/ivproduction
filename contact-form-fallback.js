@@ -62,6 +62,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (queryStatus) {
         forms.forEach((form) => {
             const status = getStatus(form);
+            // Výsledek patří nahoru: po návratu ze serveru je pole prázdné a zpráva pod ním by nebyla vidět.
+            form.prepend(status);
+            Object.assign(status.style, { margin: '0 0 1.25rem', fontSize: '1rem', fontWeight: '700', gridColumn: '1 / -1' });
             status.classList.add('is-visible');
             if (queryStatus === 'sent') {
                 status.classList.add('is-success');
@@ -71,7 +74,13 @@ document.addEventListener('DOMContentLoaded', async () => {
                 status.textContent = 'Poptávku se nepodařilo odeslat. Zkuste to prosím znovu nebo zavolejte na +420 773 210 194.';
             }
         });
+        const showResult = () => getStatus(forms[0]).scrollIntoView({ behavior: 'auto', block: 'center' });
+        if (document.readyState === 'complete') showResult();
+        else window.addEventListener('load', () => setTimeout(showResult, 0), { once: true });
     }
+
+    // Na ostrém webu PHP vždy je. Výpadek kontroly nesmí odeslání přesměrovat do e-mailového programu.
+    if (/(^|\.)ivproduction\.cz$/.test(window.location.hostname)) return;
 
     let hasPhpHandler = false;
     try {
