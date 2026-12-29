@@ -15,6 +15,20 @@ document.addEventListener('DOMContentLoaded', async () => {
         });
     });
 
+    // Stačí jeden kontakt: e-mail, nebo telefon.
+    forms.forEach((form) => {
+        const email = form.elements.email;
+        const phone = form.elements.phone;
+        if (!email || !phone) return;
+        const check = () => {
+            const digits = phone.value.replace(/\D/g, '').length;
+            email.setCustomValidity(email.value.trim() || phone.value.trim() ? '' : 'Vyplňte e-mail, nebo telefon.');
+            phone.setCustomValidity(phone.value.trim() && digits < 9 ? 'Telefon musí mít alespoň 9 číslic.' : '');
+        };
+        [email, phone].forEach((control) => control.addEventListener('input', check));
+        check();
+    });
+
     const queryStatus = new URLSearchParams(window.location.search).get('status');
     const fallbackLabels = {
         name: 'Jméno a příjmení',
@@ -51,7 +65,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             status.classList.add('is-visible');
             if (queryStatus === 'sent') {
                 status.classList.add('is-success');
-                status.textContent = 'Děkujeme, poptávka byla odeslána. Ozveme se vám co nejdříve.';
+                status.textContent = 'Děkujeme, poptávka byla odeslána. Ozveme se vám do 1 pracovního dne.';
             } else {
                 status.classList.add('is-error');
                 status.textContent = 'Poptávku se nepodařilo odeslat. Zkuste to prosím znovu nebo zavolejte na +420 773 210 194.';

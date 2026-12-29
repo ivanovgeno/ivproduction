@@ -23,6 +23,9 @@ try {
     check(str_contains($message['headers'], 'Message-ID: <' . $id . '@ivproduction.cz>'), 'Message ID must be unique and domain aligned.');
     try { ivp_contact_message($id, $subject, $body, "visitor@example.com\r\nBcc: evil@example.com"); throw new RuntimeException('Header injection accepted.'); }
     catch (InvalidArgumentException $expected) {}
+    $phoneOnly = ivp_contact_message($id, $subject, $body, '');
+    check(!str_contains($phoneOnly['headers'], 'Reply-To'), 'Phone-only inquiry must not have Reply-To.');
+    check(!str_contains($phoneOnly['headers'], "\r\n\r\n"), 'Headers must not contain an empty line.');
     $inquiry = ['id' => $id, 'createdAt' => gmdate('c'), 'name' => 'Žofie Šťastná', 'email' => 'visitor@example.com', 'source' => 'Svatby', 'subject' => $subject, 'body' => $body, 'mailStatus' => 'pending'];
     check(ivp_contact_store($inquiry, $directory), 'Inquiry must be archived before email.');
     check(!ivp_contact_store([...$inquiry, 'body' => 'Overwrite'], $directory), 'Duplicate ID must not overwrite inquiry.');

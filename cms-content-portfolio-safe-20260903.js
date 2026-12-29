@@ -16,6 +16,11 @@
         : (route.endsWith('.html') ? route : (routeFiles[route] || `${route}.html`));
     const source = new URL('/content/site-content.json', location.origin);
     let records = [];
+    // Zmenšené verze dvou velkých fotek z administrace. Po nahrání nové fotky se použije ta nová.
+    const lighterImages = {
+        '/assets/uploads/7m300509v-20260901-192532-d32f.webp': '/assets/site/tym-marketa-20261229.webp',
+        '/assets/uploads/tempimagem19uiy-20260902-224857-b7fb.webp': '/assets/site/sluzba-fotobudka-20261229.webp'
+    };
 
     function apply(record) {
         // Individual equipment cards are owned by equipment.json and its dedicated admin manager.
@@ -52,7 +57,8 @@
             return;
         }
         if (record.property === 'style-background-image') {
-            const cleanValue = String(record.value || '').replace(/["\\]/g, '');
+            const originalValue = String(record.value || '').replace(/["\\]/g, '');
+            const cleanValue = lighterImages[originalValue] || originalValue;
             if (cleanValue) element.style.setProperty('background-image', `url("${cleanValue}")`, 'important');
             else element.style.removeProperty('background-image');
             if (element.matches('[data-photo-slot],.tech-placeholder,.service-card')) {

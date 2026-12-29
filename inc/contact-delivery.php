@@ -7,7 +7,8 @@ const IVP_CONTACT_DIRECTORY = __DIR__ . '/../admin/data/inquiries';
 
 function ivp_contact_message(string $id, string $subject, string $body, string $replyTo): array
 {
-    if (!filter_var($replyTo, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $replyTo)) {
+    // Prázdná adresa znamená poptávku jen s telefonem.
+    if ($replyTo !== '' && !filter_var($replyTo, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $replyTo)) {
         throw new InvalidArgumentException('Neplatná adresa pro odpověď.');
     }
     if (!ivp_contact_valid_id($id)) throw new InvalidArgumentException('Neplatné ID poptávky.');
@@ -22,9 +23,9 @@ function ivp_contact_message(string $id, string $subject, string $body, string $
         'recipient' => IVP_CONTACT_RECIPIENT,
         'subject' => implode("\r\n ", $words),
         'body' => quoted_printable_encode($body),
-        'headers' => implode("\r\n", [
+        'headers' => implode("\r\n", array_filter([
             'From: Iv Production web <' . IVP_CONTACT_SENDER . '>',
-            'Reply-To: ' . $replyTo,
+            $replyTo === '' ? '' : 'Reply-To: ' . $replyTo,
             'Date: ' . gmdate('D, d M Y H:i:s') . ' +0000',
             'Message-ID: <' . $id . '@ivproduction.cz>',
             'MIME-Version: 1.0',
@@ -32,7 +33,7 @@ function ivp_contact_message(string $id, string $subject, string $body, string $
             'Content-Transfer-Encoding: quoted-printable',
             'Auto-Submitted: auto-generated',
             'X-Auto-Response-Suppress: All',
-        ]),
+        ])),
         // WEDOS requires a domain address here for SPF/DKIM alignment.
         // Use an existing mailbox so delivery failures can reach the owner.
         'parameters' => '-f ' . IVP_CONTACT_SENDER,
@@ -120,10 +121,10 @@ function ivp_contact_list(string $search = '', int $offset = 0, string $director
         $item = ivp_contact_read($id, $directory);
         if ($item === null) continue;
         if ($search !== '' && mb_stripos(implode(' ', [
-            (string) ($item['name'] ?? ''), (string) ($item['email'] ?? ''),
+            (string) ($item['name'] ?? ''), (string) ($item['email'] ?? ''), (string) ($item['phone'] ?? ''),
             (string) ($item['source'] ?? ''), (string) ($item['body'] ?? ''),
         ]), $search, 0, 'UTF-8') === false) continue;
-        $items[] = array_intersect_key($item, array_flip(['id', 'createdAt', 'name', 'email', 'source', 'mailStatus']));
+        $items[] = array_intersect_key($item, array_flip(['id', 'createdAt', 'name', 'email', 'phone', 'source', 'mailStatus']));
     }
     return ['items' => array_slice($items, max(0, $offset), 50), 'total' => count($items), 'offset' => max(0, $offset), 'limit' => 50];
 }

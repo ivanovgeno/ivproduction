@@ -51,7 +51,7 @@
           },
           "offers": [
             { "@type": "Offer", "name": "Reels Start", "price": "4900", "priceCurrency": "CZK" },
-            { "@type": "Offer", "name": "Obsahový den – 6 videí", "price": "17900", "priceCurrency": "CZK" },
+            { "@type": "Offer", "name": "Obsahový den – 6 videí", "price": "19900", "priceCurrency": "CZK" },
             { "@type": "Offer", "name": "Reels Partner – 10 videí měsíčně", "price": "26900", "priceCurrency": "CZK" }
           ]
         },
@@ -433,7 +433,7 @@
     <link rel="stylesheet" href="/service-inquiry.css?v=20260721-accessibility">
     <link rel="stylesheet" href="/service-ribbons.css?v=20260903-corner-ribbons">
     <script src="/premium.js?v=20260902-team-photo-fix-1" defer></script>
-    <script src="/contact-form-fallback.js?v=20260827-final" defer></script>
+    <script src="/contact-form-fallback.js?v=20261229-konverze-1" defer></script>
     <script src="/experience.js?v=20260712-portfoliohub" defer></script>
     <script src="/portfolio-data.js?v=20260826-real-projects" defer></script>
     <link rel="stylesheet" href="/motion-fixes-20260902.css">
@@ -441,8 +441,8 @@
     <script src="/portfolio-gallery-live-20260903b.js" defer></script>
     <script src="/ribbon-settings.js?v=20260903-all-services" defer></script>
     <link rel="stylesheet" href="/premium-heroes.css?v=20260827-final">
-    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-pravo-1">
-    <script src="/privacy-consent.js?v=20261229-pravo-1" defer></script>
+    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-konverze-1">
+    <script src="/privacy-consent.js?v=20261229-konverze-1" defer></script><script src="/contact-bar.js?v=20261229-konverze-1" defer></script>
 </head>
 
 <body class="page-reels">
@@ -496,6 +496,7 @@
             <a href="/podcast/" class="mobile-menu-link">Podcast</a>
             <a href="/ukazky/" class="mobile-menu-link">Portfolio</a>
             <a href="/svatebni-blog/" class="mobile-menu-link">Blog</a>
+            <a href="/kontakt/" class="mobile-menu-link">Kontakt</a>
             <a href="#poptavka" class="mobile-menu-link mobile-menu-cta">Nezávazná poptávka</a>
         </div>
     </header>
@@ -598,7 +599,7 @@
                     <p class="business-package-type">Efektivní obsahová série</p>
                     <h3>Obsahový den</h3>
                     <p class="business-package-description">Šest různých videí z jednoho soustředěného natáčení pro několik týdnů komunikace.</p>
-                    <div class="business-package-price"><strong>17 900 Kč</strong><span>6 videí · 2 983 Kč / video</span></div>
+                    <div class="business-package-price"><strong>19 900 Kč</strong><span>6 videí · 3 317 Kč / video</span></div>
                     <ul class="business-package-list">
                         <li>Obsahová konzultace a návrh 6 témat</li>
                         <li>6 hooků a scénářových osnov</li>
@@ -609,7 +610,7 @@
                         <li>Standardní dodání do 10 pracovních dnů</li>
                     </ul>
                     <p class="business-package-scope">Ideální pro experty, reality, služby, gastro, lokální firmy i pravidelné produktové série.</p>
-                    <a href="#poptavka" class="btn btn-primary" data-inquiry-package="Obsahový den – 6 videí / 17 900 Kč">Chci obsahový den</a>
+                    <a href="#poptavka" class="btn btn-primary" data-inquiry-package="Obsahový den – 6 videí / 19 900 Kč">Chci obsahový den</a>
                 </article>
 
                 <article class="business-package-card">
@@ -731,7 +732,7 @@
                     </div>
                     <div class="service-inquiry__form-header">
                         <h3>Brief pro váš krátký obsah</h3>
-                        <p>Nemusíte mít hotový scénář. Stačí cíl a základní kontext — kreativní řešení navrhneme.</p>
+                        <p>Stačí jméno a kontakt. Vyplňte e-mail, nebo telefon.</p>
                     </div>
                     <div class="inquiry-grid">
                         <div class="inquiry-field">
@@ -739,24 +740,42 @@
                             <input id="reels-name" name="name" type="text" autocomplete="name" placeholder="Jan Novák" required>
                         </div>
                         <div class="inquiry-field">
-                            <label for="reels-email">E-mail *</label>
-                            <input id="reels-email" name="email" type="email" autocomplete="email" placeholder="vas@email.cz" required>
+                            <label for="reels-email">E-mail</label>
+                            <input id="reels-email" name="email" type="email" autocomplete="email" placeholder="vas@email.cz">
                         </div>
                         <div class="inquiry-field">
                             <label for="reels-phone">Telefon</label>
                             <input id="reels-phone" name="phone" type="tel" autocomplete="tel" placeholder="+420 123 456 789">
                         </div>
                         <div class="inquiry-field">
-                            <label for="reels-brand">Značka / firma *</label>
-                            <input id="reels-brand" name="brand" type="text" data-label="Značka / firma" autocomplete="organization" placeholder="Název značky" required>
+                            <label for="reels-package">Rozsah spolupráce</label>
+                            <select id="reels-package" name="package">
+                                <option value="">Vyberte rozsah…</option>
+                                <option value="Reels Start – 1 video / 4 900 Kč">Reels Start – 1 video / 4 900 Kč</option>
+                                <option value="Obsahový den – 6 videí / 19 900 Kč">Obsahový den – 6 videí / 19 900 Kč</option>
+                                <option value="Reels Partner – 10 videí měsíčně / 26 900 Kč">Reels Partner – 10 videí / 26 900 Kč měsíčně</option>
+                                <option value="Kampaň nebo produkce na míru">Kampaň nebo produkce na míru</option>
+                                <option value="Doporučit vhodný rozsah">Doporučit vhodný rozsah</option>
+                            </select>
                         </div>
-                        <div class="inquiry-field">
-                            <label for="reels-industry">Obor *</label>
-                            <input id="reels-industry" name="industry" type="text" placeholder="např. reality, gastronomie, e-shop" required>
+                        <div class="inquiry-field inquiry-field--wide">
+                            <label for="reels-message">Produkt, publikum a vaše představa</label>
+                            <textarea id="reels-message" name="message" placeholder="Co nabízíte, koho chcete oslovit, co se vám líbí a zda už máte témata, scénáře nebo příklady…"></textarea>
                         </div>
-                        <div class="inquiry-field">
-                            <label for="reels-goal">Hlavní cíl obsahu *</label>
-                            <select id="reels-goal" name="content_goal" required>
+                        <details class="inquiry-more">
+                            <summary>Přidat podrobnosti (nepovinné)</summary>
+                            <div class="inquiry-grid">
+                                <div class="inquiry-field">
+                            <label for="reels-brand">Značka / firma</label>
+                            <input id="reels-brand" name="brand" type="text" data-label="Značka / firma" autocomplete="organization" placeholder="Název značky">
+                        </div>
+                                <div class="inquiry-field">
+                            <label for="reels-industry">Obor</label>
+                            <input id="reels-industry" name="industry" type="text" placeholder="např. reality, gastronomie, e-shop">
+                        </div>
+                                <div class="inquiry-field">
+                            <label for="reels-goal">Hlavní cíl obsahu</label>
+                            <select id="reels-goal" name="content_goal">
                                 <option value="">Vyberte cíl…</option>
                                 <option value="Zvýšit dosah a povědomí o značce">Zvýšit dosah a povědomí</option>
                                 <option value="Získat poptávky / prodeje">Získat poptávky / prodeje</option>
@@ -766,22 +785,11 @@
                                 <option value="Jiný cíl">Jiný cíl</option>
                             </select>
                         </div>
-                        <div class="inquiry-field">
-                            <label for="reels-package">Rozsah spolupráce *</label>
-                            <select id="reels-package" name="package" required>
-                                <option value="">Vyberte rozsah…</option>
-                                <option value="Reels Start – 1 video / 4 900 Kč">Reels Start – 1 video / 4 900 Kč</option>
-                                <option value="Obsahový den – 6 videí / 17 900 Kč">Obsahový den – 6 videí / 17 900 Kč</option>
-                                <option value="Reels Partner – 10 videí měsíčně / 26 900 Kč">Reels Partner – 10 videí / 26 900 Kč měsíčně</option>
-                                <option value="Kampaň nebo produkce na míru">Kampaň nebo produkce na míru</option>
-                                <option value="Doporučit vhodný rozsah">Doporučit vhodný rozsah</option>
-                            </select>
-                        </div>
-                        <div class="inquiry-field">
+                                <div class="inquiry-field">
                             <label for="reels-quantity">Předpokládaný počet videí</label>
                             <input id="reels-quantity" name="quantity" type="number" min="1" max="200" inputmode="numeric" placeholder="např. 6">
                         </div>
-                        <fieldset class="inquiry-options">
+                                <fieldset class="inquiry-options">
                             <legend>Kde se bude obsah používat?</legend>
                             <div class="inquiry-choice-grid">
                                 <label class="inquiry-choice"><input type="checkbox" name="channels[]" value="Instagram Reels">Instagram Reels</label>
@@ -792,23 +800,21 @@
                                 <label class="inquiry-choice"><input type="checkbox" name="channels[]" value="Web / další formáty">Web / další formáty</label>
                             </div>
                         </fieldset>
-                        <div class="inquiry-field">
+                                <div class="inquiry-field">
                             <label for="reels-location">Kde chcete natáčet?</label>
                             <input id="reels-location" name="filming_location" type="text" placeholder="Provozovna, kancelář, venku nebo poradit">
                         </div>
-                        <div class="inquiry-field">
+                                <div class="inquiry-field">
                             <label for="reels-deadline">Kdy chcete mít první výstup?</label>
                             <input id="reels-deadline" name="deadline" type="date">
                         </div>
-                        <div class="inquiry-field inquiry-field--wide">
-                            <label for="reels-message">Produkt, publikum a vaše představa *</label>
-                            <textarea id="reels-message" name="message" placeholder="Co nabízíte, koho chcete oslovit, co se vám líbí a zda už máte témata, scénáře nebo příklady…" required></textarea>
-                        </div>
+                            </div>
+                        </details>
                         <p class="inquiry-consent form-privacy-note">Údaje použijeme jen k vyřízení vaší poptávky. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju/">zásadách ochrany osobních údajů</a>.</p>
                         <p class="service-inquiry__status form-static-status" data-form-status role="status" aria-live="polite"></p>
                         <div class="service-inquiry__submit-row">
                             <button class="service-inquiry__submit" type="submit">Navrhnout Reels produkci</button>
-                            <p class="service-inquiry__submit-note">Po briefu doporučíme konkrétní formát a rozsah.</p>
+                            <p class="service-inquiry__submit-note">Ozveme se vám do 1 pracovního dne. Po briefu doporučíme konkrétní formát a rozsah.</p>
                         </div>
                     </div>
                 </form>

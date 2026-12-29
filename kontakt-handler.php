@@ -71,9 +71,11 @@ function clean_field(string $key, int $limit = 2000): string
 $name = clean_field('name', 120);
 $email = clean_field('email', 254);
 $service = clean_field('service', 100);
-$message = clean_field('message', 4000);
+$phone = clean_field('phone', 40);
+$hasPhone = strlen(preg_replace('/\D/', '', $phone) ?? '') >= 9;
 
-if ($name === '' || $message === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+// Stačí jeden kontakt. Vyplněný e-mail ale musí být platný, jde do Reply-To.
+if ($name === '' || ($email === '' && !$hasPhone) || ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL))) {
     redirect_to_form('error', $returnTo);
 }
 
@@ -172,6 +174,7 @@ $inquiry = [
     'createdAt' => gmdate('c'),
     'name' => $name,
     'email' => $email,
+    'phone' => $phone,
     'source' => $formSource,
     'subject' => $subject,
     'body' => $body,

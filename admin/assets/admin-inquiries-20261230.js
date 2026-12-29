@@ -52,11 +52,12 @@
             const { item } = await api({ id });
             if (request !== detailRequest) return;
             const reply = element('a', 'Odpovědět e-mailem', 'button');
-            reply.href = 'mailto:' + encodeURIComponent(item.email) + '?subject=' + encodeURIComponent('Re: ' + item.subject);
+            reply.href = item.email ? 'mailto:' + encodeURIComponent(item.email) + '?subject=' + encodeURIComponent('Re: ' + item.subject) : 'tel:' + String(item.phone || '').replace(/[^+\d]/g, '');
+            if (!item.email) reply.textContent = 'Zavolat';
             const removeButton = element('button', 'Smazat poptávku', 'button');
             removeButton.type = 'button';
             removeButton.addEventListener('click', () => remove(item));
-            target.replaceChildren(element('h3', item.subject), element('p', date(item.createdAt) + ' · ' + item.source), element('p', item.name + ' · ' + item.email), element('p', labels[item.mailStatus] || labels.pending, 'inquiry-status ' + item.mailStatus), element('p', 'Stav potvrzuje pouze předání odesílacímu serveru. Doručení a složku ověřte ve své e-mailové schránce.'), reply, ' ', removeButton, element('pre', item.body), element('small', 'ID: ' + item.id));
+            target.replaceChildren(element('h3', item.subject), element('p', date(item.createdAt) + ' · ' + item.source), element('p', [item.name, item.email, item.phone].filter(Boolean).join(' · ')), element('p', labels[item.mailStatus] || labels.pending, 'inquiry-status ' + item.mailStatus), element('p', 'Stav potvrzuje pouze předání odesílacímu serveru. Doručení a složku ověřte ve své e-mailové schránce.'), reply, ' ', removeButton, element('pre', item.body), element('small', 'ID: ' + item.id));
             target.focus({ preventScroll: true });
         } catch (error) {
             if (request === detailRequest) target.replaceChildren(element('p', error.message));
@@ -76,7 +77,7 @@
                 button.type = 'button';
                 button.dataset.id = item.id;
                 button.setAttribute('aria-pressed', String(item.id === selected));
-                button.append(element('strong', item.name), element('span', item.email), element('small', date(item.createdAt) + ' · ' + item.source), element('span', labels[item.mailStatus] || labels.pending, 'inquiry-status ' + item.mailStatus));
+                button.append(element('strong', item.name), element('span', item.email || item.phone || ''), element('small', date(item.createdAt) + ' · ' + item.source), element('span', labels[item.mailStatus] || labels.pending, 'inquiry-status ' + item.mailStatus));
                 button.addEventListener('click', () => detail(item.id));
                 list.append(button);
             }

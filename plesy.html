@@ -368,7 +368,7 @@
     <link rel="stylesheet" href="/service-faq.css?v=20260722-service-faq">
     <link rel="stylesheet" href="/packages.css?v=20260903-ribbon-controls">
     <script src="/premium.js?v=20260902-team-photo-fix-1" defer></script>
-    <script src="/contact-form-fallback.js?v=20260827-final" defer></script>
+    <script src="/contact-form-fallback.js?v=20261229-konverze-1" defer></script>
     <script src="/experience.js?v=20260712-portfoliohub" defer></script>
     <script src="/portfolio-data.js?v=20260826-real-projects" defer></script>
     <link rel="stylesheet" href="/motion-fixes-20260902.css">
@@ -653,8 +653,8 @@
         }
     </style>
     <link rel="stylesheet" href="/premium-heroes.css?v=20260827-final">
-    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-pravo-1">
-    <script src="/privacy-consent.js?v=20261229-pravo-1" defer></script>
+    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-konverze-1">
+    <script src="/privacy-consent.js?v=20261229-konverze-1" defer></script><script src="/contact-bar.js?v=20261229-konverze-1" defer></script>
 </head>
 
 <body class="page-event">
@@ -710,6 +710,7 @@
             <a href="/podcast/" class="mobile-menu-link">Podcast</a>
             <a href="/ukazky/" class="mobile-menu-link">Portfolio</a>
             <a href="/svatebni-blog/" class="mobile-menu-link">Blog</a>
+            <a href="/kontakt/" class="mobile-menu-link">Kontakt</a>
             <a href="#poptavka" class="mobile-menu-link mobile-menu-cta">Nezávazná poptávka</a>
         </div>
     </header>
@@ -890,7 +891,7 @@
                     </div>
                     <div class="service-inquiry__form-header">
                         <h3>Základní údaje o plesu</h3>
-                        <p>Čím přesnější údaje pošlete, tím přesněji dokážeme nabídku připravit.</p>
+                        <p>Stačí jméno, kontakt, datum a místo. Vyplňte e-mail, nebo telefon.</p>
                     </div>
                     <div class="inquiry-grid">
                         <div class="inquiry-field">
@@ -898,8 +899,8 @@
                             <input id="event-name" name="name" type="text" autocomplete="name" placeholder="Jan Novák" required>
                         </div>
                         <div class="inquiry-field">
-                            <label for="event-email">E-mail *</label>
-                            <input id="event-email" name="email" type="email" autocomplete="email" placeholder="vas@email.cz" required>
+                            <label for="event-email">E-mail</label>
+                            <input id="event-email" name="email" type="email" autocomplete="email" placeholder="vas@email.cz">
                         </div>
                         <div class="inquiry-field">
                             <label for="event-phone">Telefon</label>
@@ -910,31 +911,12 @@
                             <input id="event-date" name="event_date" type="date" required>
                         </div>
                         <div class="inquiry-field">
-                            <label for="event-type">Typ akce *</label>
-                            <select id="event-type" name="event_type" required>
-                                <option value="">Vyberte typ…</option>
-                                <option value="Maturitní ples">Maturitní ples</option>
-                                <option value="Městský / obecní ples">Městský / obecní ples</option>
-                                <option value="Firemní / reprezentační ples">Firemní / reprezentační ples</option>
-                                <option value="Sportovní / spolkový ples">Sportovní / spolkový ples</option>
-                                <option value="Jiná společenská akce">Jiná společenská akce</option>
-                            </select>
-                        </div>
-                        <div class="inquiry-field">
                             <label for="event-address">Místo konání *</label>
                             <input id="event-address" name="address" type="text" autocomplete="address-line1" placeholder="Sál, město nebo adresa" required>
                         </div>
-                        <div class="inquiry-field">
-                            <label for="event-classes">Počet tříd</label>
-                            <input id="event-classes" name="class_count" type="number" min="1" max="30" inputmode="numeric" placeholder="např. 2">
-                        </div>
-                        <div class="inquiry-field">
-                            <label for="event-students">Přibližný počet studentů / hostů *</label>
-                            <input id="event-students" name="student_count" type="number" min="1" max="5000" inputmode="numeric" placeholder="např. 60" required>
-                        </div>
                         <div class="inquiry-field inquiry-field--wide">
-                            <label for="event-package">Preferovaný balíček *</label>
-                            <select id="event-package" name="package" required>
+                            <label for="event-package">Preferovaný balíček</label>
+                            <select id="event-package" name="package">
                                 <option value="">Vyberte možnost…</option>
                                 <option value="STANDARD VIDEO">STANDARD VIDEO</option>
                                 <option value="PREMIUM FOTO + VIDEO">PREMIUM FOTO + VIDEO</option>
@@ -943,7 +925,33 @@
                                 <option value="Ještě nevíme">Ještě nevíme – doporučte nám variantu</option>
                             </select>
                         </div>
-                        <fieldset class="inquiry-options">
+                        <div class="inquiry-field inquiry-field--wide">
+                            <label for="event-message">Program, harmonogram a další požadavky</label>
+                            <textarea id="event-message" name="message" placeholder="Napište začátek akce, očekávaný konec, důležité body programu a vše, co máme zohlednit…"></textarea>
+                        </div>
+                        <details class="inquiry-more">
+                            <summary>Přidat podrobnosti (nepovinné)</summary>
+                            <div class="inquiry-grid">
+                                <div class="inquiry-field">
+                            <label for="event-type">Typ akce</label>
+                            <select id="event-type" name="event_type">
+                                <option value="">Vyberte typ…</option>
+                                <option value="Maturitní ples">Maturitní ples</option>
+                                <option value="Městský / obecní ples">Městský / obecní ples</option>
+                                <option value="Firemní / reprezentační ples">Firemní / reprezentační ples</option>
+                                <option value="Sportovní / spolkový ples">Sportovní / spolkový ples</option>
+                                <option value="Jiná společenská akce">Jiná společenská akce</option>
+                            </select>
+                        </div>
+                                <div class="inquiry-field">
+                            <label for="event-classes">Počet tříd</label>
+                            <input id="event-classes" name="class_count" type="number" min="1" max="30" inputmode="numeric" placeholder="např. 2">
+                        </div>
+                                <div class="inquiry-field">
+                            <label for="event-students">Přibližný počet studentů / hostů</label>
+                            <input id="event-students" name="student_count" type="number" min="1" max="5000" inputmode="numeric" placeholder="např. 60">
+                        </div>
+                                <fieldset class="inquiry-options">
                             <legend>O co máte zájem?</legend>
                             <div class="inquiry-choice-grid">
                                 <label class="inquiry-choice"><input type="checkbox" name="services[]" value="Dlouhé video z večera">Dlouhé video z večera</label>
@@ -954,15 +962,13 @@
                                 <label class="inquiry-choice"><input type="checkbox" name="services[]" value="Osvětlení a ozvučení">Osvětlení a ozvučení</label>
                             </div>
                         </fieldset>
-                        <div class="inquiry-field inquiry-field--wide">
-                            <label for="event-message">Program, harmonogram a další požadavky *</label>
-                            <textarea id="event-message" name="message" placeholder="Napište začátek akce, očekávaný konec, důležité body programu a vše, co máme zohlednit…" required></textarea>
-                        </div>
+                            </div>
+                        </details>
                         <p class="inquiry-consent form-privacy-note">Údaje použijeme jen k vyřízení vaší poptávky. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju/">zásadách ochrany osobních údajů</a>.</p>
                         <p class="service-inquiry__status form-static-status" data-form-status role="status" aria-live="polite"></p>
                         <div class="service-inquiry__submit-row">
                             <button class="service-inquiry__submit" type="submit">Ověřit termín plesu</button>
-                            <p class="service-inquiry__submit-note">Poptávka je nezávazná a lze ji následně upravit.</p>
+                            <p class="service-inquiry__submit-note">Ozveme se vám do 1 pracovního dne. Poptávka je nezávazná a lze ji následně upravit.</p>
                         </div>
                     </div>
                 </form>

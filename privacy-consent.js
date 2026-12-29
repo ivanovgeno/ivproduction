@@ -9,7 +9,6 @@
     const REFUSAL_DAYS = 180;
     const PURPOSES = ['external', 'analytics', 'marketing'];
     const NOTHING = { external: false, analytics: false, marketing: false };
-    let pendingAction = null;
     let memoryChoice = null;
     let integrationSettings = null;
     const loadedIntegrations = new Set();
@@ -53,6 +52,7 @@
         const next = { savedAt: Date.now() };
         PURPOSES.forEach((purpose) => { next[purpose] = choice[purpose] === true; });
         memoryChoice = next;
+        removeFirstVisitNotice();
         try { window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch (_) { /* Storage can be unavailable. */ }
 
         if (next.external) activateEmbeds();
@@ -80,6 +80,23 @@
         script.async = true;
         script.src = source;
         document.head.append(script);
+    }
+
+    // Kliknutí na telefon, e-mail a chat. Odesílá se jen službám, které návštěvník povolil.
+    function trackContact(method) {
+        const providers = integrationSettings?.providers || {};
+        if (hasConsent('analytics') && providers.ga4?.enabled && typeof window.gtag === 'function') window.gtag('event', 'contact_click', { method });
+        if (hasConsent('marketing') && providers.metaPixel?.enabled && typeof window.fbq === 'function') window.fbq('track', 'Contact');
+    }
+
+    function bindContactTracking() {
+        document.addEventListener('click', (event) => {
+            const href = event.target.closest?.('a[href]')?.getAttribute('href') || '';
+            if (href.startsWith('tel:')) trackContact('telefon');
+            else if (href.startsWith('mailto:')) trackContact('e-mail');
+            else if (/^https:\/\/wa\.me\//.test(href)) trackContact('whatsapp');
+            else if (/^https:\/\/m\.me\//.test(href)) trackContact('messenger');
+        });
     }
 
     function fireLeadConversions() {
@@ -199,6 +216,7 @@
             if (!data?.ok) return;
             integrationSettings = data;
             activateIntegrations();
+            showFirstVisitNotice();
         } catch (_) { /* Web zůstane plně funkční i bez měření. */ }
     }
 
@@ -244,6 +262,68 @@
         });
     }
 
+    // Při první návštěvě se zeptáme jen tehdy, když je v administraci zapnuté nějaké měření nebo reklama.
+    function showFirstVisitNotice() {
+        const enabled = Object.values(integrationSettings?.providers || {}).some(item => item?.enabled && item.id);
+        if (!enabled || readChoice() || document.querySelector('.privacy-notice, .privacy-banner.is-visible, .privacy-quick')) return;
+        const notice = document.createElement('section');
+        notice.className = 'privacy-notice';
+        notice.setAttribute('aria-label', 'Souhlas s měřením a externím obsahem');
+        notice.innerHTML = `
+            <p>S vaším souhlasem měříme návštěvnost a reklamu a zobrazujeme videa a mapy. <a href="/ochrana-osobnich-udaju/#cookies">Podrobnosti</a></p>
+            <div class="privacy-notice__actions">
+                <button type="button" class="privacy-button" data-notice-refuse>Odmítnout</button>
+                <button type="button" class="privacy-button" data-notice-settings>Nastavit</button>
+                <button type="button" class="privacy-button" data-notice-allow>Povolit vše</button>
+            </div>`;
+        notice.querySelector('[data-notice-refuse]').addEventListener('click', () => applyChoice(NOTHING));
+        notice.querySelector('[data-notice-allow]').addEventListener('click', () => applyChoice({ external: true, analytics: true, marketing: true }));
+        notice.querySelector('[data-notice-settings]').addEventListener('click', () => window.IVPPrivacy.showSettings());
+        document.body.append(notice);
+        document.body.classList.add('has-privacy-notice');
+    }
+
+    function removeFirstVisitNotice() {
+        document.querySelector('.privacy-notice')?.remove();
+        document.body.classList.remove('has-privacy-notice');
+    }
+
+    // Rychlý souhlas u videa: povolí jen externí obsah, měření ani reklamu ne.
+    function showQuickConsent(action) {
+        document.querySelector('.privacy-quick')?.remove();
+        const trigger = document.activeElement;
+        const dialog = document.createElement('div');
+        dialog.className = 'privacy-quick';
+        dialog.innerHTML = `
+            <div class="privacy-quick__box" role="dialog" aria-modal="true" aria-labelledby="privacy-quick-title" aria-describedby="privacy-quick-text">
+                <h2 id="privacy-quick-title">Načíst obsah z jiné služby?</h2>
+                <p id="privacy-quick-text">Videa přehráváme z YouTube, mapy z Google Maps a 3D prohlídky z Matterportu. Tyto služby mohou získat vaši IP adresu a uložit cookies. Povolíte je najednou, měření ani reklamu tím nezapnete.</p>
+                <div class="privacy-quick__actions">
+                    <button type="button" class="privacy-button privacy-button--primary" data-quick-allow>Povolit a přehrát</button>
+                    <button type="button" class="privacy-button" data-quick-cancel>Teď ne</button>
+                </div>
+                <p><a href="/ochrana-osobnich-udaju/#cookies">Podrobnosti</a></p>
+            </div>`;
+        const focusable = () => [...dialog.querySelectorAll('button, a')];
+        const close = () => { dialog.remove(); trigger?.focus?.(); };
+        dialog.querySelector('[data-quick-allow]').addEventListener('click', () => {
+            close();
+            applyChoice({ ...(readChoice() || NOTHING), external: true });
+            if (typeof action === 'function') action();
+        });
+        dialog.querySelector('[data-quick-cancel]').addEventListener('click', close);
+        dialog.addEventListener('click', (event) => { if (event.target === dialog) close(); });
+        dialog.addEventListener('keydown', (event) => {
+            if (event.key === 'Escape') close();
+            if (event.key !== 'Tab') return;
+            const items = focusable();
+            const edge = event.shiftKey ? items[0] : items[items.length - 1];
+            if (document.activeElement === edge) { event.preventDefault(); (event.shiftKey ? items[items.length - 1] : items[0]).focus(); }
+        });
+        document.body.append(dialog);
+        dialog.querySelector('[data-quick-allow]').focus();
+    }
+
     function createControls() {
         if (document.querySelector('[data-privacy-banner]')) return;
 
@@ -256,7 +336,6 @@
         banner.innerHTML = `
             <div class="privacy-banner__copy">
                 <h2 id="privacy-banner-title">Nastavení soukromí</h2>
-                <p data-privacy-reason hidden>Pro zobrazení tohoto obsahu je potřeba povolit mapy, videa a 3D prohlídky.</p>
                 <p>Bez vašeho souhlasu ukládáme jen vaši volbu soukromí. Vyberte, co dalšího povolíte. Volbu můžete kdykoli změnit v patičce webu.</p>
                 <fieldset class="privacy-options">
                     <legend>Co povolit</legend>
@@ -280,21 +359,17 @@
             banner.setAttribute('aria-hidden', 'true');
         }
 
-        function showBanner(reason = false) {
+        function showBanner() {
             const choice = readChoice() || NOTHING;
             purposeInputs.forEach((input) => { input.checked = choice[input.dataset.privacyPurpose] === true; });
-            banner.querySelector('[data-privacy-reason]').hidden = !reason;
             banner.classList.add('is-visible');
             banner.setAttribute('aria-hidden', 'false');
-            (reason ? purposeInputs[0] : banner.querySelector('[data-privacy-necessary]')).focus();
+            banner.querySelector('[data-privacy-necessary]').focus();
         }
 
         function finish(choice) {
-            const action = pendingAction;
-            pendingAction = null;
             hideBanner();
             applyChoice(choice);
-            if (choice.external && typeof action === 'function') action();
         }
 
         banner.querySelector('[data-privacy-necessary]').addEventListener('click', () => finish(NOTHING));
@@ -308,7 +383,7 @@
         window.IVPPrivacy = {
             hasExternalConsent,
             requestExternalConsent,
-            showSettings: () => { pendingAction = null; showBanner(); }
+            showSettings: showBanner
         };
 
         if (hasExternalConsent()) activateEmbeds();
@@ -319,8 +394,7 @@
                 if (typeof action === 'function') action();
                 return true;
             }
-            pendingAction = typeof action === 'function' ? action : null;
-            showBanner(true);
+            showQuickConsent(action);
             return false;
         }
     }
@@ -329,6 +403,7 @@
         ensureEmbedPlaceholders();
         ensurePrivacySettingsLinks();
         createControls();
+        bindContactTracking();
         loadIntegrationSettings();
         document.querySelectorAll('[data-privacy-open]').forEach((control) => {
             control.addEventListener('click', () => window.IVPPrivacy?.showSettings());

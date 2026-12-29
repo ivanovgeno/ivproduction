@@ -383,7 +383,7 @@
     <link rel="stylesheet" href="/service-faq.css?v=20260722-service-faq">
     <link rel="stylesheet" href="/service-ribbons.css?v=20260903-corner-ribbons">
     <script src="/premium.js?v=20260902-team-photo-fix-1" defer></script>
-    <script src="/contact-form-fallback.js?v=20260827-final" defer></script>
+    <script src="/contact-form-fallback.js?v=20261229-konverze-1" defer></script>
     <script src="/experience.js?v=20260712-portfoliohub" defer></script>
     <script src="/ribbon-settings.js?v=20260903-all-services" defer></script>
     <style>
@@ -1177,8 +1177,8 @@
         }
     </style>
     <link rel="stylesheet" href="/premium-heroes.css?v=20260827-final">
-    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-pravo-1">
-    <script src="/privacy-consent.js?v=20261229-pravo-1" defer></script>
+    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-konverze-1">
+    <script src="/privacy-consent.js?v=20261229-konverze-1" defer></script><script src="/contact-bar.js?v=20261229-konverze-1" defer></script>
 </head>
 
 <body class="page-fotobudka">
@@ -1234,6 +1234,7 @@
             <a href="/podcast/" class="mobile-menu-link">Podcast</a>
             <a href="/ukazky/" class="mobile-menu-link">Portfolio</a>
             <a href="/svatebni-blog/" class="mobile-menu-link">Blog</a>
+            <a href="/kontakt/" class="mobile-menu-link">Kontakt</a>
             <a href="#poptavka" class="mobile-menu-link mobile-menu-cta">Nezávazná poptávka</a>
         </div>
     </header>
@@ -1488,28 +1489,50 @@
                         </div>
                         <div class="service-inquiry__form-header">
                             <h3>Připravíme fotokoutek pro vaši akci</h3>
-                            <p>Údaje využijeme pro ověření termínu, dopravy, prostoru a správného balíčku.</p>
+                            <p>Stačí jméno, kontakt, datum a místo. Vyplňte e-mail, nebo telefon.</p>
                         </div>
                         <div class="inquiry-grid">
-                            <div class="inquiry-field">
+                        <div class="inquiry-field">
                                 <label for="photobooth-name">Jméno a příjmení *</label>
                                 <input id="photobooth-name" name="name" type="text" autocomplete="name" placeholder="Jan Novák" required>
                             </div>
-                            <div class="inquiry-field">
-                                <label for="photobooth-email">E-mail *</label>
-                                <input id="photobooth-email" name="email" type="email" autocomplete="email" placeholder="vas@email.cz" required>
+                        <div class="inquiry-field">
+                                <label for="photobooth-email">E-mail</label>
+                                <input id="photobooth-email" name="email" type="email" autocomplete="email" placeholder="vas@email.cz">
                             </div>
-                            <div class="inquiry-field">
+                        <div class="inquiry-field">
                                 <label for="photobooth-phone">Telefon</label>
                                 <input id="photobooth-phone" name="phone" type="tel" autocomplete="tel" placeholder="+420 123 456 789">
                             </div>
-                            <div class="inquiry-field">
+                        <div class="inquiry-field">
                                 <label for="photobooth-date">Datum akce *</label>
                                 <input id="photobooth-date" name="event_date" type="date" required>
                             </div>
-                            <div class="inquiry-field">
-                                <label for="photobooth-type">Typ akce *</label>
-                                <select id="photobooth-type" name="event_type" required>
+                        <div class="inquiry-field inquiry-field--wide">
+                                <label for="photobooth-address">Místo konání *</label>
+                                <input id="photobooth-address" name="address" type="text" autocomplete="address-line1" placeholder="Název místa, obec nebo adresa" required>
+                            </div>
+                        <div class="inquiry-field">
+                                <label for="photobooth-package">Balíček / délka provozu</label>
+                                <select id="photobooth-package" name="package">
+                                    <option value="">Vyberte možnost…</option>
+                                    <option value="Fotokoutek MINI – 1 hodina">MINI – 1 hodina</option>
+                                    <option value="Fotokoutek STANDARD – 2 hodiny">STANDARD – 2 hodiny</option>
+                                    <option value="Fotokoutek PREMIUM – 3 hodiny">PREMIUM – 3 hodiny</option>
+                                    <option value="Ples – platba za vytištěnou fotografii">Ples – platba za vytištěnou fotografii</option>
+                                    <option value="Individuální délka">Individuální délka / nabídka</option>
+                                </select>
+                            </div>
+                        <div class="inquiry-field inquiry-field--wide">
+                                <label for="photobooth-message">Grafika, harmonogram a další přání</label>
+                                <textarea id="photobooth-message" name="message" placeholder="Napište čas zahájení, barevný styl rámečku, téma akce nebo další důležité informace…"></textarea>
+                            </div>
+                        <details class="inquiry-more">
+                            <summary>Přidat podrobnosti (nepovinné)</summary>
+                            <div class="inquiry-grid">
+                                <div class="inquiry-field">
+                                <label for="photobooth-type">Typ akce</label>
+                                <select id="photobooth-type" name="event_type">
                                     <option value="">Vyberte typ…</option>
                                     <option value="Svatba">Svatba</option>
                                     <option value="Maturitní / společenský ples">Maturitní / společenský ples</option>
@@ -1519,26 +1542,11 @@
                                     <option value="Jiná akce">Jiná akce</option>
                                 </select>
                             </div>
-                            <div class="inquiry-field">
-                                <label for="photobooth-guests">Přibližný počet hostů *</label>
-                                <input id="photobooth-guests" name="guest_count" type="number" min="1" max="10000" inputmode="numeric" placeholder="např. 100" required>
+                                <div class="inquiry-field">
+                                <label for="photobooth-guests">Přibližný počet hostů</label>
+                                <input id="photobooth-guests" name="guest_count" type="number" min="1" max="10000" inputmode="numeric" placeholder="např. 100">
                             </div>
-                            <div class="inquiry-field inquiry-field--wide">
-                                <label for="photobooth-address">Místo konání *</label>
-                                <input id="photobooth-address" name="address" type="text" autocomplete="address-line1" placeholder="Název místa, obec nebo adresa" required>
-                            </div>
-                            <div class="inquiry-field">
-                                <label for="photobooth-package">Balíček / délka provozu *</label>
-                                <select id="photobooth-package" name="package" required>
-                                    <option value="">Vyberte možnost…</option>
-                                    <option value="Fotokoutek MINI – 1 hodina">MINI – 1 hodina</option>
-                                    <option value="Fotokoutek STANDARD – 2 hodiny">STANDARD – 2 hodiny</option>
-                                    <option value="Fotokoutek PREMIUM – 3 hodiny">PREMIUM – 3 hodiny</option>
-                                    <option value="Ples – platba za vytištěnou fotografii">Ples – platba za vytištěnou fotografii</option>
-                                    <option value="Individuální délka">Individuální délka / nabídka</option>
-                                </select>
-                            </div>
-                            <div class="inquiry-field">
+                                <div class="inquiry-field">
                                 <label for="photobooth-backdrop">Preferované pozadí</label>
                                 <select id="photobooth-backdrop" name="backdrop">
                                     <option value="">Vybereme později…</option>
@@ -1551,9 +1559,9 @@
                                     <option value="Pozadí na míru">Pozadí na míru</option>
                                 </select>
                             </div>
-                            <div class="inquiry-field inquiry-field--wide">
-                                <label for="photobooth-outdoor">Kde bude fotobudka stát? *</label>
-                                <select id="photobooth-outdoor" name="outdoor_plan" required>
+                                <div class="inquiry-field inquiry-field--wide">
+                                <label for="photobooth-outdoor">Kde bude fotobudka stát?</label>
+                                <select id="photobooth-outdoor" name="outdoor_plan">
                                     <option value="">Vyberte variantu…</option>
                                     <option value="Uvnitř">Uvnitř</option>
                                     <option value="Venku – zajištěný krytý prostor a mokrá varianta">Venku – máme krytý prostor i mokrou variantu</option>
@@ -1561,15 +1569,13 @@
                                     <option value="Ještě nevíme">Ještě nevíme</option>
                                 </select>
                             </div>
-                            <div class="inquiry-field inquiry-field--wide">
-                                <label for="photobooth-message">Grafika, harmonogram a další přání *</label>
-                                <textarea id="photobooth-message" name="message" placeholder="Napište čas zahájení, barevný styl rámečku, téma akce nebo další důležité informace…" required></textarea>
                             </div>
-                            <p class="inquiry-consent form-privacy-note">Údaje použijeme jen k vyřízení vaší poptávky. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju/">zásadách ochrany osobních údajů</a>.</p>
+                        </details>
+                        <p class="inquiry-consent form-privacy-note">Údaje použijeme jen k vyřízení vaší poptávky. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju/">zásadách ochrany osobních údajů</a>.</p>
                             <p class="service-inquiry__status form-static-status" data-form-status role="status" aria-live="polite"></p>
                             <div class="service-inquiry__submit-row">
                                 <button class="service-inquiry__submit" type="submit">Ověřit dostupnost IV Budky</button>
-                                <p class="service-inquiry__submit-note">Před potvrzením ověříme prostor, dopravu i vybranou variantu.</p>
+                                <p class="service-inquiry__submit-note">Ozveme se vám do 1 pracovního dne. Před potvrzením ověříme prostor, dopravu i vybranou variantu.</p>
                             </div>
                         </div>
                     </form>

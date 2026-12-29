@@ -65,11 +65,11 @@
     <link rel="stylesheet" href="/premium-heroes.css?v=20260827-final">
     <link rel="stylesheet" href="/service-inquiry.css?v=20260826-newborn">
     <link rel="stylesheet" href="/service-faq.css?v=20260827-final">
-    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-pravo-1">
+    <link rel="stylesheet" href="/privacy-consent.css?v=20261229-konverze-1">
     <script src="/premium.js?v=20260902-team-photo-fix-1" defer></script>
-    <script src="/contact-form-fallback.js?v=20260827-final" defer></script>
+    <script src="/contact-form-fallback.js?v=20261229-konverze-1" defer></script>
     <script src="/experience.js?v=20260712-portfoliohub" defer></script>
-    <script src="/privacy-consent.js?v=20261229-pravo-1" defer></script>
+    <script src="/privacy-consent.js?v=20261229-konverze-1" defer></script><script src="/contact-bar.js?v=20261229-konverze-1" defer></script>
     <script src="/cms-content.js?v=20260827-final" defer></script>
     <style>
         * { box-sizing: border-box; }
@@ -142,7 +142,7 @@
             </nav>
         </div>
         <div class="mobile-menu-overlay" id="mobileMenuOverlay" role="dialog" aria-modal="true" aria-label="Hlavní navigace" aria-hidden="true" inert>
-            <a href="/" class="mobile-menu-link">Domů</a><a href="/svatby/" class="mobile-menu-link">Svatby</a><a href="/reality/" class="mobile-menu-link">Reality</a><a href="/plesy/" class="mobile-menu-link">Plesy</a><a href="/ivbudka/" class="mobile-menu-link">Fotobudka</a><a href="/ivbudka360/" class="mobile-menu-link">360° Budka</a><a href="/aftermovie-promo-hudebniklipy/" class="mobile-menu-link">Aftermovie &amp; promo</a><a href="/ukazky/" class="mobile-menu-link">Portfolio</a><a href="/svatebni-blog/" class="mobile-menu-link">Blog</a><a href="#poptavka" class="mobile-menu-link mobile-menu-cta">Nezávazná poptávka</a>
+            <a href="/" class="mobile-menu-link">Domů</a><a href="/svatby/" class="mobile-menu-link">Svatby</a><a href="/reality/" class="mobile-menu-link">Reality</a><a href="/plesy/" class="mobile-menu-link">Plesy</a><a href="/ivbudka/" class="mobile-menu-link">Fotobudka</a><a href="/ivbudka360/" class="mobile-menu-link">360° Budka</a><a href="/aftermovie-promo-hudebniklipy/" class="mobile-menu-link">Aftermovie &amp; promo</a><a href="/ukazky/" class="mobile-menu-link">Portfolio</a><a href="/svatebni-blog/" class="mobile-menu-link">Blog</a><a href="/kontakt/" class="mobile-menu-link">Kontakt</a><a href="#poptavka" class="mobile-menu-link mobile-menu-cta">Nezávazná poptávka</a>
         </div>
     </header>
 
@@ -189,13 +189,14 @@
                         <div class="hp-field" aria-hidden="true"><label>Firma<input name="company" tabindex="-1" autocomplete="off"></label></div>
                         <div class="family-form-grid">
                             <label>Jméno a příjmení *<input name="name" autocomplete="name" required></label>
-                            <label>E-mail *<input type="email" name="email" autocomplete="email" required></label>
-                            <label>Telefon<input type="tel" name="phone" autocomplete="tel"></label>
+                            <label>E-mail<input type="email" name="email" autocomplete="email"></label>
+                            <label>Telefon (stačí jedno z obou)<input type="tel" name="phone" autocomplete="tel"></label>
                             <label>Přibližný termín<input type="text" name="date" placeholder="Např. říjen 2026"></label>
                             <label class="full">Město / místo natáčení<input name="location" autocomplete="address-level2"></label>
-                            <label class="full">Vaše představa *<textarea name="message" required placeholder="Těhotenské nebo newborn video, kdo bude u natáčení a co je pro vás důležité zachytit"></textarea></label>
+                            <label class="full">Vaše představa<textarea name="message" placeholder="Těhotenské nebo newborn video, kdo bude u natáčení a co je pro vás důležité zachytit"></textarea></label>
                             <p class="family-consent full form-privacy-note">Údaje použijeme jen k vyřízení vaší poptávky. Podrobnosti najdete v <a href="/ochrana-osobnich-udaju/">zásadách ochrany osobních údajů</a>.</p>
                             <button type="submit" class="btn btn-primary family-submit">Odeslat nezávaznou poptávku</button>
+                            <p class="form-promise full">Ozveme se vám do 1 pracovního dne.</p>
                             <p class="form-static-status full" data-form-status role="status" aria-live="polite"></p>
                         </div>
                     </form>
