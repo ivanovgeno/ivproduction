@@ -73,7 +73,8 @@ function lastModified(file) {
 const entries = pages.map((page) => [
     '    <url>',
     `        <loc>https://www.ivproduction.cz${page.path}</loc>`,
-    `        <lastmod>${lastModified(page.file)}</lastmod>`,
+    // Obsah článků žije v administraci, datum souboru by bylo nepravdivé.
+    ...(page.priority !== '0.3' && page.changefreq === 'yearly' ? [] : [`        <lastmod>${lastModified(page.file)}</lastmod>`]),
     `        <changefreq>${page.changefreq}</changefreq>`,
     `        <priority>${page.priority}</priority>`,
     '    </url>'

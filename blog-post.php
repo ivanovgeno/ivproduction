@@ -59,7 +59,12 @@ $description = (string) ($post['metaDescription'] ?? $post['excerpt']);
 $path = ivp_blog_public_path($post);
 $canonical = 'https://www.ivproduction.cz' . $path;
 $image = (string) $post['image'];
-$absoluteImage = str_starts_with($image, 'http') ? $image : 'https://www.ivproduction.cz/' . ltrim($image, '/');
+// Pro sdílení použij hotovou kartu 1200 × 630. Když v administraci změníte fotku článku, sdílí se nová fotka.
+$seedPosts = json_decode((string) @file_get_contents(IVP_BLOG_SEED), true)['posts'] ?? [];
+$seedImage = array_column($seedPosts, 'image', 'slug')[$post['slug']] ?? null;
+$shareCard = 'assets/og/' . basename((string) $post['slug']) . '.jpg';
+$shareImage = $seedImage === $image && is_file(__DIR__ . '/' . $shareCard) ? '/' . $shareCard : $image;
+$absoluteImage = ivp_social_absolute_image($shareImage);
 
 ivp_post_text(ivp_post_first($xpath, '//title'), $seoTitle);
 $canonicalNode = ivp_post_first($xpath, '//link[@rel="canonical"]');
@@ -88,7 +93,8 @@ $schema = [
     'author' => ['@type' => 'Organization', 'name' => 'Iv Production', 'url' => 'https://www.ivproduction.cz/'],
     'publisher' => ['@type' => 'Organization', 'name' => 'Iv Production', 'logo' => ['@type' => 'ImageObject', 'url' => 'https://www.ivproduction.cz/logo-light.png']],
 ];
-ivp_post_text(ivp_post_first($xpath, '//script[@type="application/ld+json"]'), (string) json_encode($schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+ivp_post_text(ivp_post_first($xpath, '//script[@type="application/ld+json"]'), // Bez JSON_UNESCAPED_UNICODE: saveHTML by diakritiku přepsal na HTML entity a Google by četl rozbitý text.
+    (string) json_encode($schema, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP));
 ivp_post_text(ivp_post_first($xpath, '//h1[1]'), $title);
 ivp_post_text(ivp_post_first($xpath, '//*[contains(concat(" ",normalize-space(@class)," ")," article-hero__lead ")][1]'), (string) $post['excerpt']);
 ivp_post_text(ivp_post_first($xpath, '//*[contains(concat(" ",normalize-space(@class)," ")," article-kicker ")][1]'), (string) ($post['kicker'] ?? $post['category']));
@@ -126,6 +132,6 @@ $rendered = (string) $document->saveHTML();
 echo ivp_social_apply($rendered, $path, [
     'title' => $title,
     'description' => $description,
-    'image' => $image,
+    'image' => $shareImage,
     'imageAlt' => (string) $post['imageAlt'],
 ]);

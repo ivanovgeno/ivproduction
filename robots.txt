@@ -10,6 +10,3 @@ Disallow: /kontakt-handler.php
 
 # Sitemap
 Sitemap: https://www.ivproduction.cz/sitemap.xml
-
-# Crawl-delay pro slušné boty
-Crawl-delay: 1

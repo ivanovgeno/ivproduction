@@ -83,6 +83,14 @@ function ivp_social_apply(string $html, string $route, ?array $fallback = null):
         $html = ivp_social_replace_meta($html, 'property', 'og:image', $image);
         $html = ivp_social_replace_meta($html, 'property', 'og:image:secure_url', $image);
         $html = ivp_social_replace_meta($html, 'name', 'twitter:image', $image);
+        // Rozměry a typ musí odpovídat skutečnému souboru.
+        $localPath = str_starts_with($image, 'https://www.ivproduction.cz/') ? (string) parse_url($image, PHP_URL_PATH) : '';
+        $size = $localPath !== '' && !str_contains($localPath, '..') ? @getimagesize(__DIR__ . '/..' . $localPath) : false;
+        if ($size) {
+            $html = ivp_social_replace_meta($html, 'property', 'og:image:width', (string) $size[0]);
+            $html = ivp_social_replace_meta($html, 'property', 'og:image:height', (string) $size[1]);
+            $html = ivp_social_replace_meta($html, 'property', 'og:image:type', (string) $size['mime']);
+        }
     }
     if ($imageAlt !== '') {
         $html = ivp_social_replace_meta($html, 'property', 'og:image:alt', $imageAlt);
