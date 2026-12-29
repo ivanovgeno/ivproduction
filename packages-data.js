@@ -18,7 +18,8 @@ window.IVP_PACKAGE_DATA = {
                     'Až 3 kamery během obřadu',
                     'Dronové záběry',
                     'Doprava po celé ČR zdarma',
-                    '2 roky uschování záznamů'
+                    '2 roky uschování záznamů',
+                    'Každá další hodina navíc 2 500 Kč'
                 ],
                 ctaLabel: 'Zjistit dostupnost',
                 ctaHref: '/kontakt/#poptavka'
@@ -35,7 +36,8 @@ window.IVP_PACKAGE_DATA = {
                     'Filmový střih s autentickým zvukem',
                     '12 hodin natáčení',
                     '2 roky uschování záznamů',
-                    'Prioritní zákaznická podpora'
+                    'Prioritní zákaznická podpora',
+                    'Každá další hodina navíc 2 500 Kč'
                 ],
                 ctaLabel: 'Zjistit dostupnost',
                 ctaHref: '/kontakt/#poptavka'
@@ -52,26 +54,13 @@ window.IVP_PACKAGE_DATA = {
                     'Vše smluvně a přehledně potvrzené',
                     '12 hodin natáčení',
                     '2 roky uschování záznamů',
-                    'VIP zákaznická péče'
+                    'VIP zákaznická péče',
+                    'Každá další hodina navíc 2 500 Kč'
                 ],
                 ctaLabel: 'Ověřit termín',
                 ctaHref: '/kontakt/#poptavka',
                 popular: true,
                 popularLabel: 'Nejoblíbenější'
-            },
-            {
-                id: 'na-miru',
-                name: 'SVATBA NA MÍRU',
-                price: 'Dle nabídky',
-                description: 'Pro den, který se nevejde do běžné šablony a zaslouží si vlastní scénář.',
-                features: [
-                    'Rozsah vytvořený podle vašeho dne',
-                    'Možnost propojit video, foto i doplňky',
-                    'Jedna přehledná nabídka bez zbytečností',
-                    'Osobní konzultace před rezervací'
-                ],
-                ctaLabel: 'Sestavit balíček',
-                ctaHref: '/kontakt/#poptavka'
             }
         ],
         partners: [

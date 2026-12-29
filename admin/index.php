@@ -115,7 +115,7 @@ $config = ivp_config();
         </section>
 
         <section class="view" data-panel="videos">
-            <div class="view-heading"><div><h2>Portfolio</h2><p id="portfolioCount">Načítám projekty…</p><small class="view-help">Zaškrtnutím „Homepage“ vyberete až 6 realizací do sekce Vybrané realizace. Název, náhled i video se vždy použijí přímo z tohoto projektu.</small></div><button class="button primary" id="addVideo">＋ Přidat video</button></div>
+            <div class="view-heading"><div><h2>Portfolio</h2><p id="portfolioCount">Načítám projekty…</p><small class="view-help">Zaškrtnutím „Homepage“ vyberete až 6 realizací do sekce Vybrané realizace. Název, náhled i video se vždy použijí přímo z tohoto projektu. U svatebních filmů můžete zaškrtnout „Hlavní film na Svatbách“: ten se přehraje tlačítkem nahoře na stránce Svatby. Pak klikněte na „Uložit výběr a pořadí“.</small></div><button class="button primary" id="addVideo">＋ Přidat video</button></div>
             <div class="list-toolbar"><label class="search-control"><span>⌕</span><input id="portfolioSearch" type="search" placeholder="Hledat projekt…"></label><select id="portfolioFilter"><option value="">Všechny kategorie</option></select><button class="button ghost" id="saveVideos" disabled>Uložit výběr a pořadí</button></div>
             <div class="portfolio-list" id="videoProjects"><div class="loading">Načítám portfolio…</div></div>
         </section>
@@ -205,7 +205,7 @@ $config = ivp_config();
 <div class="modal-backdrop" id="mediaPickerModal" hidden><div class="media-modal" role="dialog" aria-modal="true" aria-labelledby="mediaPickerTitle"><header><div><h2 id="mediaPickerTitle">Vybrat z médií</h2><p>Klikněte na obrázek, který chcete použít.</p></div><button class="icon-button" id="closeMediaPicker" aria-label="Zavřít">×</button></header><label class="search-control"><span>⌕</span><input id="mediaPickerSearch" type="search" placeholder="Hledat obrázek…"></label><div class="media-picker-grid" id="mediaPickerGrid"></div></div></div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="assets/admin-social-sharing-20260903.js?v=inquiries-20261005"></script>
+<script src="assets/admin-social-sharing-20260903.js?v=svatby-film-20261229"></script>
 <script src="assets/admin-equipment-20260903.js"></script>
 <script src="assets/admin-ribbons-20260903.js?v=multiline-1"></script>
 <script src="assets/admin-wedding-galleries-20260907.js?v=1"></script>

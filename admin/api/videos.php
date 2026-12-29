@@ -70,12 +70,17 @@ foreach ($items as $item) {
         'alt' => substr(trim((string) ($item['alt'] ?? '')), 0, 400),
         'video' => $video,
         'homepage' => !empty($item['homepage']),
+        'weddingHero' => !empty($item['weddingHero']) && in_array('svatby', $categories, true),
     ];
 }
 if (count($clean) !== count($items)) ivp_json(['ok' => false, 'error' => 'Některá položka obsahuje neplatný odkaz nebo údaje.'], 422);
 $homepageCount = count(array_filter($clean, static fn(array $item): bool => $item['homepage']));
 if ($homepageCount < 1 || $homepageCount > 6) {
     ivp_json(['ok' => false, 'error' => 'Pro homepage vyberte 1 až 6 realizací.'], 422);
+}
+
+if (count(array_filter($clean, static fn(array $item): bool => $item['weddingHero'])) > 1) {
+    ivp_json(['ok' => false, 'error' => 'Hlavní film na stránce Svatby může být jen jeden.'], 422);
 }
 
 $json = json_encode($clean, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);

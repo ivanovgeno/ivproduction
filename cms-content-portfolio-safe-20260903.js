@@ -18,6 +18,7 @@
     let records = [];
     // Opravy překlepů v textech uložených v administraci. Jakmile se text v administraci změní, oprava se přestane používat.
     const corrections = {
+        'Na základě 37+ recenzí': 'Na základě 42 recenzí',
         'Vlastní studio Iv Production pro natáčení podcastů, rozhovorů a videí': 'Ilustrační fotografie nahrávacího studia',
         'Profesionální kameraman z Hradec Králové | Iv Production': 'Profesionální kameraman z Hradce Králové | Iv Production'
     };

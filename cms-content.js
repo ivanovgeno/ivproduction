@@ -18,6 +18,7 @@
     let records = [];
     // Opravy překlepů v textech uložených v administraci. Jakmile se text v administraci změní, oprava se přestane používat.
     const corrections = {
+        '37+ Google recenzí': '42 Google recenzí',
         'Nafoceni nemovitosti': 'Nafocení nemovitosti',
         'Možnost AI - doplňků': 'Možnost AI doplňků'
     };

@@ -845,6 +845,16 @@
             const homepageInput = document.createElement('input'); homepageInput.type = 'checkbox'; homepageInput.checked = Boolean(item.homepage);
             const homepageText = document.createElement('span'); homepageText.textContent = 'Homepage';
             homepage.append(homepageInput, homepageText); project.append(title, label, homepage);
+            if ((item.categories || []).includes('svatby')) {
+                const hero = document.createElement('label'); hero.className = 'portfolio-home-toggle';
+                const heroInput = document.createElement('input'); heroInput.type = 'checkbox'; heroInput.checked = Boolean(item.weddingHero);
+                const heroText = document.createElement('span'); heroText.textContent = 'Hlavní film na Svatbách';
+                hero.append(heroInput, heroText); project.append(hero);
+                heroInput.addEventListener('change', () => {
+                    state.videos = state.videos.map((entry, itemIndex) => ({ ...entry, weddingHero: itemIndex === index && heroInput.checked }));
+                    state.videosDirty = true; $('#saveVideos').disabled = false; renderVideos();
+                });
+            }
             homepageInput.addEventListener('change', () => {
                 const selectedCount = state.videos.reduce((count, entry, itemIndex) => count + (itemIndex === index ? homepageInput.checked : Boolean(entry.homepage) ? 1 : 0), 0);
                 if (selectedCount > 6) { homepageInput.checked = false; toast('Na homepage lze vybrat nejvýše 6 realizací.', true); return; }
@@ -862,7 +872,7 @@
         });
         if (!visible) list.innerHTML = '<div class="portfolio-empty">Žádný projekt neodpovídá filtru.</div>';
         const homepageCount = state.videos.filter(item => item.homepage).length;
-        $('#portfolioCount').textContent = `${state.videos.length} ${state.videos.length === 1 ? 'projekt' : state.videos.length < 5 ? 'projekty' : 'projektů'} · ${homepageCount} vybraných na homepage`;
+        $('#portfolioCount').textContent = `${state.videos.length} ${state.videos.length === 1 ? 'projekt' : state.videos.length < 5 ? 'projekty' : 'projektů'} · ${homepageCount} vybraných na homepage · hlavní film na Svatbách: ${state.videos.find(item => item.weddingHero)?.title || 'nevybrán (hraje první svatební)'}`;
     }
     async function persistVideos(message = 'Portfolio bylo uloženo.') {
         try { const result = await api('api/videos.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items: state.videos }) }); state.videos = result.items || state.videos; state.videosDirty = false; $('#saveVideos').disabled = true; renderVideos(); toast(message || result.message); }
@@ -890,7 +900,7 @@
         $('#videoDrawerTitle').textContent = index >= 0 ? 'Upravit video' : 'Nové video'; $('#submitVideoEditor').textContent = index >= 0 ? 'Uložit změny' : 'Přidat do portfolia'; $('#videoMediaPicker').hidden = true; updateVideoPreview(); openDrawer($('#videoDrawer'));
     }
     $('#videoCategories').innerHTML = Object.entries(videoCategories).map(([key, label]) => `<label><input type="checkbox" value="${key}"> ${label}</label>`).join('');
-    $('#portfolioSearch').addEventListener('input', renderVideos); $('#portfolioFilter').addEventListener('change', renderVideos); $('#saveVideos').addEventListener('click', () => persistVideos('Nové pořadí bylo uloženo.')); $('#addVideo').addEventListener('click', () => openVideoEditor());
+    $('#portfolioSearch').addEventListener('input', renderVideos); $('#portfolioFilter').addEventListener('change', renderVideos); $('#saveVideos').addEventListener('click', () => persistVideos('Výběr a pořadí byly uloženy.')); $('#addVideo').addEventListener('click', () => openVideoEditor());
     $('#videoUrl').addEventListener('input', updateVideoPreview); $('#videoImage').addEventListener('input', updateVideoPreview);
     $('#chooseVideoFile').addEventListener('click', () => openMediaPicker(url => { $('#videoUrl').value = url; updateVideoPreview(); }, 'video'));
     $('#uploadPortfolioVideo').addEventListener('change', async event => { if (!event.target.files[0]) return; const item = await uploadFile(event.target.files[0]); if (item) { $('#videoUrl').value = item.url; updateVideoPreview(); } event.target.value = ''; });
@@ -902,7 +912,7 @@
         const homepage = $('#videoHomepage').checked;
         const selectedElsewhere = state.videos.filter((entry, itemIndex) => itemIndex !== index && entry.homepage).length;
         if (homepage && selectedElsewhere >= 6) { toast('Na homepage lze vybrat nejvýše 6 realizací. Nejprve některou jinou odškrtněte.', true); return; }
-        const item = { id: index >= 0 ? state.videos[index].id : id, title, label: $('#videoLabel').value.trim(), categories, video: $('#videoUrl').value.trim(), image: $('#videoImage').value.trim(), alt: $('#videoAlt').value.trim() || title, homepage };
+        const item = { id: index >= 0 ? state.videos[index].id : id, title, label: $('#videoLabel').value.trim(), categories, video: $('#videoUrl').value.trim(), image: $('#videoImage').value.trim(), alt: $('#videoAlt').value.trim() || title, homepage, weddingHero: index >= 0 && Boolean(state.videos[index].weddingHero) && categories.includes('svatby') };
         const previous = [...state.videos]; if (index >= 0) state.videos[index] = item; else state.videos.unshift(item); renderVideos();
         try { await persistVideos(index >= 0 ? 'Projekt byl upraven.' : 'Projekt byl přidán.'); closeDrawers(); } catch (_) { state.videos = previous; renderVideos(); }
     });

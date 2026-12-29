@@ -78,7 +78,7 @@
             {
               "@type": "Question",
               "name": "Jak dlouho budete na svatbě natáčet?",
-              "acceptedAnswer": { "@type": "Answer", "text": "Balíček ECO počítá s 10 hodinami natáčení, STANDARD a PREMIUM s 12 hodinami. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; pro netypický program připravíme rozsah na míru." }
+              "acceptedAnswer": { "@type": "Answer", "text": "Balíček ECO počítá s 10 hodinami natáčení, STANDARD a PREMIUM s 12 hodinami. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; každá další hodina navíc stojí 2 500 Kč." }
             },
             {
               "@type": "Question",
@@ -470,7 +470,7 @@
     <link rel="stylesheet" href="/service-faq.css?v=20260722-wedding-faq">
     <link rel="stylesheet" href="/packages.css?v=20260903-ribbon-controls">
     <link rel="stylesheet" href="/wedding-partner-galleries.css?v=20260907-1">
-    <script src="/premium.js?v=20261229-rozpory-1" defer></script>
+    <script src="/premium.js?v=20261229-recenze-42" defer></script>
     <script src="/contact-form-fallback.js?v=20261229-konverze-1" defer></script>
     <script src="/experience.js?v=20260712-portfoliohub" defer></script>
     <script src="/portfolio-data.js?v=20260826-real-projects" defer></script>
@@ -478,7 +478,7 @@
     <script src="/continuous-slider-20260902.js" defer></script>
     <script src="/wedding-partner-galleries.js?v=20260907-1" defer></script>
     <script src="/portfolio-gallery-live-20260903b.js" defer></script>
-    <script src="/packages-data.js?v=20260714-package-system" defer></script>
+    <script src="/packages-data.js?v=20261229-svatby-1" defer></script>
     <script src="/packages-renderer.js?v=20260721-tailored-forms" defer></script>
     <script src="/ribbon-settings.js?v=20260903-controls" defer></script>
 
@@ -828,7 +828,9 @@
     <script src="/privacy-consent.js?v=20261229-konverze-1" defer></script><script src="/contact-bar.js?v=20261229-konverze-1" defer></script>
     <style>
         .wedding-hero-trust-item strong b { font: inherit; }
-        .wedding-packages-note { max-width: 46rem; margin: 2.5rem auto 0; padding: 1rem 1.25rem; color: var(--gray-light); text-align: center; border: 1px solid rgba(240, 212, 119, 0.3); border-radius: 1rem; }
+        .wedding-extra-hour { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 0.35rem 1.25rem; max-width: 46rem; margin: 2.5rem auto 0; padding: 1.25rem; color: #f3efe4; font-size: 1.15rem; font-weight: 700; text-align: center; background: rgba(240, 212, 119, 0.1); border: 1px solid var(--gold-pale); border-radius: 1rem; }
+        .wedding-extra-hour strong { color: var(--gold-pale); font-size: 1.6rem; white-space: nowrap; }
+        .wedding-packages-note { max-width: 46rem; margin: 1rem auto 0; padding: 1rem 1.25rem; color: var(--gray-light); text-align: center; border: 1px solid rgba(240, 212, 119, 0.3); border-radius: 1rem; }
         .wedding-packages-note strong { color: var(--gold-pale); }
         .wedding-packages-cta { margin: 1.25rem 0 0; text-align: center; }
         .wedding-packages-cta .btn-secondary { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0.8rem 1.5rem; color: var(--gold-pale); text-decoration: none; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(240, 212, 119, 0.45); border-radius: 0.75rem; }
@@ -843,7 +845,7 @@
         .wedding-reviews__note a { color: var(--gold-pale); text-decoration: underline; }
         @media (max-width: 700px) {
             .wedding-reviews { padding-top: 3.5rem; }
-            .wedding-packages-note { margin-inline: 1rem; }
+            .wedding-extra-hour, .wedding-packages-note { margin-inline: 1rem; }
             .package-showcase-extras .container, .package-showcase-partners .container { padding-inline: 1rem; }
             .wedding-reviews__grid { grid-template-columns: 1fr; }
             /* Doplňky a partneři se na mobilu posouvají do strany, aby stránka nebyla zbytečně dlouhá. */
@@ -923,11 +925,11 @@
             <div class="wedding-hero-trust premium-hero-trust" role="list" aria-label="Ověřené informace o svatební produkci">
                 <div class="wedding-hero-trust-item premium-hero-trust-item" role="listitem">
                     <strong>★★★★★ 5,0 / 5</strong>
-                    <span>37+ Google recenzí</span>
+                    <span>42 Google recenzí</span>
                 </div>
                 <div class="wedding-hero-trust-item premium-hero-trust-item" role="listitem">
                     <strong>od <b data-lowest-price>20 900 Kč</b></strong>
-                    <span>doprava po ČR v ceně</span>
+                    <span>doprava po ČR zdarma</span>
                 </div>
                 <div class="wedding-hero-trust-item premium-hero-trust-item" role="listitem">
                     <strong>6–12 týdnů</strong>
@@ -946,6 +948,7 @@
             <h2 class="section-title">Vyberte si rozsah, <span>ne kompromis</span></h2>
             <p class="section-subtitle">Každý balíček můžete před finálním potvrzením doladit podle vašeho dne, místa i priorit.</p>
             <div class="pricing-grid" data-packages-list></div>
+            <p class="wedding-extra-hour"><span>Každá další hodina natáčení navíc</span><strong>2 500 Kč</strong></p>
             <p class="wedding-packages-note"><strong>Kdy film dostanete?</strong> Hotové video dodáme zpravidla do 6–12 týdnů od svatby. Závazný termín máte v nabídce nebo smlouvě.</p>
             <p class="wedding-packages-cta"><a href="#poptavka" class="btn btn-secondary">Nevíte, který balíček? Poradíme</a></p>
         </div>
@@ -1064,7 +1067,7 @@
                 </details>
                 <details>
                     <summary>Jak dlouho budete na svatbě natáčet?</summary>
-                    <p>Balíček ECO počítá s 10 hodinami natáčení, STANDARD a PREMIUM s 12 hodinami. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; pro netypický program připravíme rozsah na míru.</p>
+                    <p>Balíček ECO počítá s 10 hodinami natáčení, STANDARD a PREMIUM s 12 hodinami. Konkrétní začátek a konec nastavíme podle harmonogramu vašeho dne; každá další hodina navíc stojí 2 500 Kč.</p>
                 </details>
                 <details>
                     <summary>Jsou součástí svatebního videa také záběry z dronu?</summary>
@@ -1133,7 +1136,6 @@
                                 <option value="STANDARD">STANDARD</option>
                                 <option value="PREMIUM">PREMIUM</option>
                                 <option value="Video + fotograf">Video + fotograf</option>
-                                <option value="Svatba na míru">Svatba na míru</option>
                                 <option value="Ještě nevíme">Ještě nevíme – poradíme se</option>
                             </select>
                         </div>
@@ -1286,9 +1288,11 @@
         document.addEventListener('DOMContentLoaded', syncLowestPrice);
         document.addEventListener('ivp:content-applied', syncLowestPrice);
 
-        // Tlačítko nahoře rovnou přehraje první film z portfolia. Bez portfolia jen odroluje na ukázky.
+        // Tlačítko nahoře přehraje film vybraný v administraci (Portfolio → Hlavní film na Svatbách), jinak první film. Bez portfolia jen odroluje na ukázky.
         document.querySelector('[data-play-first-film]').addEventListener('click', (event) => {
-            const film = document.querySelector('#ukazky .premium-work-slider__viewport button');
+            const cards = [...document.querySelectorAll('#ukazky [data-portfolio-project]')];
+            const chosen = (window.IVPortfolioProjects || []).find((project) => project.weddingHero === true);
+            const film = cards.find((card) => chosen && card.dataset.portfolioProject === chosen.id) || cards[0];
             if (!film) return;
             event.preventDefault();
             film.click();
