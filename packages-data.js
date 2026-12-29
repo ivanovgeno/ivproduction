@@ -9,11 +9,11 @@ window.IVP_PACKAGE_DATA = {
             {
                 id: 'eco',
                 name: 'ECO',
-                price: '16 000 Kč',
+                price: '20 900 Kč',
                 description: 'Citlivě zachycený svatební den v kompaktním filmovém rozsahu.',
                 features: [
                     'Licencovaná hudba',
-                    '12 hodin natáčení',
+                    '10 hodin natáčení',
                     'Videoklip 4–7 minut',
                     'Až 3 kamery během obřadu',
                     'Dronové záběry',
@@ -26,14 +26,14 @@ window.IVP_PACKAGE_DATA = {
             {
                 id: 'standard',
                 name: 'STANDARD',
-                price: '18 000 Kč',
+                price: '24 900 Kč',
                 description: 'Vyvážený rozsah pro páry, které chtějí ještě více děje a emocí.',
                 features: [
                     'Vše z balíčku ECO',
-                    'Svatební highlight 1–2 minuty',
+                    'Svatební Reel 1–2 minuty',
                     'Dva profesionální kameramani',
                     'Filmový střih s autentickým zvukem',
-                    'Doprava po celé ČR zdarma',
+                    '12 hodin natáčení',
                     '2 roky uschování záznamů',
                     'Prioritní zákaznická podpora'
                 ],
@@ -43,14 +43,14 @@ window.IVP_PACKAGE_DATA = {
             {
                 id: 'premium',
                 name: 'PREMIUM',
-                price: '22 000 Kč',
+                price: '30 900 Kč',
                 description: 'Kompletní filmová vzpomínka od příprav až po závěr vašeho dne.',
                 features: [
                     'Vše z balíčku STANDARD',
                     'Film z celého dne 30–120 minut',
                     'Flash disk s dárkovou krabičkou',
                     'Vše smluvně a přehledně potvrzené',
-                    'Doprava po celé ČR zdarma',
+                    '12 hodin natáčení',
                     '2 roky uschování záznamů',
                     'VIP zákaznická péče'
                 ],

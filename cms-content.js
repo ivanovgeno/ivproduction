@@ -16,6 +16,11 @@
         : (route.endsWith('.html') ? route : (routeFiles[route] || `${route}.html`));
     const source = new URL('/content/site-content.json', location.origin);
     let records = [];
+    // Opravy překlepů v textech uložených v administraci. Jakmile se text v administraci změní, oprava se přestane používat.
+    const corrections = {
+        'Nafoceni nemovitosti': 'Nafocení nemovitosti',
+        'Možnost AI - doplňků': 'Možnost AI doplňků'
+    };
 
     function apply(record) {
         // Individual equipment cards are owned by equipment.json and its dedicated admin manager.
@@ -80,7 +85,8 @@
         .then(response => response.ok ? response.json() : null)
         .then(data => {
             if (!data || !data.pages) return;
-            records = [...(data.pages['*'] || []), ...(data.pages[page] || [])];
+            records = [...(data.pages['*'] || []), ...(data.pages[page] || [])]
+                .map(record => ({ ...record, value: corrections[record.value] || record.value }));
             applyAll();
             let frame = 0;
             const observer = new MutationObserver(() => {

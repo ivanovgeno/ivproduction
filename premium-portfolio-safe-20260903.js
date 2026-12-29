@@ -2,7 +2,7 @@
 // a reliable fallback; PHP hosting can publish selected edits through the admin.
 (function loadManagedContent() {
     const script = document.createElement('script');
-    script.src = '/cms-content-portfolio-safe-20260903.js?v=20261229-konverze-1';
+    script.src = '/cms-content-portfolio-safe-20260903.js?v=20261229-rozpory-1';
     script.defer = true;
     document.head.appendChild(script);
 }());

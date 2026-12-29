@@ -1,6 +1,20 @@
 (() => {
     'use strict';
 
+    // Opravy překlepů v názvech pozadí uložených v administraci.
+    const corrections = {
+        'bíle s květiny': 'bílé s květinami',
+        'černé s bokeh': 'černé s bokehem',
+        'černé s zlatými třpytky': 'černé se zlatými třpytkami',
+        'černo barevné': 'černobarevné'
+    };
+    const correct = (text) => {
+        const value = String(text || '').trim().replace(/\s+/g, ' ');
+        const wrong = Object.keys(corrections).find((key) => value.toLocaleLowerCase('cs').startsWith(key));
+        const fixed = wrong ? corrections[wrong] + value.slice(wrong.length) : value;
+        return fixed.charAt(0).toLocaleUpperCase('cs') + fixed.slice(1);
+    };
+
     function render(gallery, items) {
         if (!gallery || !Array.isArray(items) || !items.length) return;
         gallery.innerHTML = '';
@@ -9,11 +23,11 @@
             if (item.fit === 'contain') figure.classList.add('budka-gallery-contain');
             const image = document.createElement('img');
             image.src = item.image;
-            image.alt = item.alt || item.title || '';
+            image.alt = correct(item.alt || item.title);
             image.loading = 'lazy';
             image.decoding = 'async';
             const caption = document.createElement('figcaption');
-            caption.textContent = item.title || '';
+            caption.textContent = correct(item.title);
             figure.append(image, caption);
             gallery.append(figure);
         });

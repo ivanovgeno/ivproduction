@@ -20,6 +20,11 @@ const metaSelectors = new Map([
     ['meta[name="twitter:image"]', ['name', 'twitter:image']]
 ]);
 
+// Stejná oprava překlepu jako v cms-content-portfolio-safe-20260903.js.
+const titleCorrections = {
+    'Profesionální kameraman z Hradec Králové | Iv Production': 'Profesionální kameraman z Hradce Králové | Iv Production'
+};
+
 const escapeRegExp = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const escapeAttribute = (value) => String(value)
     .replaceAll('&', '&amp;')
@@ -46,7 +51,7 @@ function replaceTagAttribute(html, tag, matchAttribute, matchValue, targetAttrib
 function applyRecord(html, record) {
     const selector = String(record?.selector || '');
     const property = String(record?.property || '');
-    const value = String(record?.value || '');
+    const value = titleCorrections[record?.value] || String(record?.value || '');
 
     if (selector === 'title' && property === 'title') {
         return html.replace(/(<title\b[^>]*>).*?(<\/title>)/is, `$1${escapeText(value)}$2`);

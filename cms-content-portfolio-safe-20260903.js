@@ -16,6 +16,10 @@
         : (route.endsWith('.html') ? route : (routeFiles[route] || `${route}.html`));
     const source = new URL('/content/site-content.json', location.origin);
     let records = [];
+    // Opravy překlepů v textech uložených v administraci. Jakmile se text v administraci změní, oprava se přestane používat.
+    const corrections = {
+        'Profesionální kameraman z Hradec Králové | Iv Production': 'Profesionální kameraman z Hradce Králové | Iv Production'
+    };
     // Zmenšené verze dvou velkých fotek z administrace. Po nahrání nové fotky se použije ta nová.
     const lighterImages = {
         '/assets/uploads/7m300509v-20260901-192532-d32f.webp': '/assets/site/tym-marketa-20261229.webp',
@@ -89,7 +93,8 @@
         .then(response => response.ok ? response.json() : null)
         .then(data => {
             if (!data || !data.pages) return;
-            records = [...(data.pages['*'] || []), ...(data.pages[page] || [])];
+            records = [...(data.pages['*'] || []), ...(data.pages[page] || [])]
+                .map(record => ({ ...record, value: corrections[record.value] || record.value }));
             applyAll();
             let frame = 0;
             const observer = new MutationObserver(() => {
