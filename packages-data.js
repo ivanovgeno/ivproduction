@@ -207,7 +207,7 @@ window.IVP_PACKAGE_DATA = {
                 features: [
                     'Profesionální natáčení plesu od začátku do konce',
                     'Dynamický klip z nejlepších momentů, který můžete sdílet celé třídě',
-                    'Fotobudka zdarma – host platí pouze 50 Kč za tištěnou fotografii',
+                    'Fotobudka zdarma – host platí pouze 70 Kč za tištěnou fotografii',
                     'Královéhradecký kraj zdarma, ostatní kraje 9 Kč/km ze startu Jasenná',
                     'Druhý kameraman +3 000 Kč',
                     'Dlouhé video +5 000 Kč',
